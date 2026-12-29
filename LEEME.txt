@@ -1,0 +1,12 @@
+PROGRAMACIÓN DAW · PYTHON (app instalable, funciona sin conexión)
+
+1. Entra en https://app.netlify.com/drop y arrastra ESTA carpeta (python-daw-app).
+2. Netlify te da una dirección web. Ábrela en Chrome, Edge o Safari.
+3. Instálala:
+   - Ordenador (Chrome/Edge): botón "Instalar" de la página o icono en la barra de direcciones.
+   - Android (Chrome): menú ⋮ → Instalar aplicación.
+   - iPhone/iPad (Safari): Compartir → Añadir a pantalla de inicio.
+4. La primera vez necesita internet para guardarse; después funciona sin conexión, con Python incluido.
+
+Sin Netlify también puedes abrir index.html con doble clic (sin instalar): funciona sin conexión, pero no se instala como app.
+Tu progreso se guarda en el navegador de cada dirección: la app instalada empieza sin ejercicios hechos.
