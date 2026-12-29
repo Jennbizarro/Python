@@ -89,6 +89,17 @@ details.ex[open]{border-color:#d9ccf7}
 #up{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ac);font-size:1.2rem;cursor:pointer;box-shadow:0 2px 8px rgba(70,50,120,.18);display:none}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .uc,:root:not([data-theme="light"]) #up,:root:not([data-theme="light"]) header,:root:not([data-theme="light"]) nav button.on{background:var(--card)}}
 :root[data-theme="dark"] .uc,:root[data-theme="dark"] #up,:root[data-theme="dark"] header,:root[data-theme="dark"] nav button.on{background:var(--card)}
+
+/* ===== resaltado de sintaxis ===== */
+:root{--hk:#7c3aed;--hs:#15803d;--hn:#c2410c;--hc:#8b8999;--hb:#0f766e;--hf:#be185d;--hd:#a16207}
+:root[data-theme="dark"]{--hk:#c4b5fd;--hs:#86efac;--hn:#fdba74;--hc:#9a98a8;--hb:#5eead4;--hf:#f9a8d4;--hd:#fcd34d}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--hk:#c4b5fd;--hs:#86efac;--hn:#fdba74;--hc:#9a98a8;--hb:#5eead4;--hf:#f9a8d4;--hd:#fcd34d}}
+i.k{color:var(--hk);font-style:normal;font-weight:600}i.s{color:var(--hs);font-style:normal}i.n{color:var(--hn);font-style:normal}i.c{color:var(--hc);font-style:italic}i.b{color:var(--hb);font-style:normal}i.f{color:var(--hf);font-style:normal}i.d{color:var(--hd);font-style:normal}
+.hlw{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--ed)}.hlw:focus-within{border-color:var(--ac)}
+.hlw pre.hlp,.hlw textarea{margin:0;padding:14px;font:14px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre;tab-size:4;border:0;border-radius:10px;letter-spacing:0;word-spacing:0}
+.hlw pre.hlp{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:transparent;color:var(--edink)}.hlw pre.hlp code{font:inherit}
+.hlw textarea{position:relative;display:block;width:100%;min-height:140px;background:transparent;color:transparent;caret-color:var(--edink);resize:vertical;overflow:auto}
+.hlw textarea::selection{background:rgba(124,58,237,.25)}.hlw textarea::placeholder{color:var(--mut)}
 </style>
 <script src="brython.min.js"></script>
 <script src="brython_stdlib.js"></script>
@@ -390,22 +401,22 @@ let view="1",FLT="all";
 function mods(){$("mods").innerHTML=`<button class="${view=="home"?"on":""}" onclick="showHome()"><span class="mt">🏠 Inicio</span></button>`+Object.keys(T).map(n=>`<button class="${view==n?"on":""}" onclick="showUT(${n})"><span class="mt">${T[n]}</span><span class="cnt">${done(n)}/${exs(n).length}</span></button>`).join("")+`<button class="${view=="fails"?"on":""}" onclick="showFails()"><span class="mt">🔁 Repaso de fallos</span><span class="cnt">${nfails()}</span></button><button class="${view=="save"?"on":""}" onclick="showSave()"><span class="mt">💾 Mi progreso</span></button><button class="${view=="cheats"?"on":""}" onclick="showCheats()"><span class="mt">📝 Todas las chuletas</span></button><button class="${view=="inst"?"on":""}" onclick="showInst()"><span class="mt">📲 Instalar como app</span></button><button class="${view=="exam"?"on":""}" onclick="showExam()"><span class="mt">🎯 Modo examen</span></button><button class="${view=="lab"?"on":""}" onclick="showLab()"><span class="mt">🧪 Laboratorio interactivo</span><span class="cnt">${Object.keys(S.ok).length}/${labTot()}</span></button>`;$("lnav").style.display=view=="lab"?"":"none"}
 function gp(){let e=Object.keys(S.ok).length,t=labTot();for(const n in T){e+=done(n);t+=exs(n).length}$("pb").style.width=e/t*100+"%";$("pt").textContent=`${e}/${t} ejercicios hechos`}
 const _nav=nav;nav=function(){_nav();gp();mods()};
-const md=s=>{const f=[];s=esc(s).replace(/```\n?([\s\S]*?)```/g,(m,c)=>{f.push("<pre>"+c+"</pre>");return "\u0001"+(f.length-1)+"\u0002"}).replace(/`([^`\n]+)`/g,(m,c)=>{f.push("<code>"+c+"</code>");return "\u0001"+(f.length-1)+"\u0002"});s=s.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<i>$2</i>");const o=[];let u=0;for(const l of s.split("\n")){const m=l.match(/^\s*[-*] (.*)/),hm=l.match(/^###\s+(.*)/);if(m){if(!u){o.push("<ul>");u=1}o.push("<li>"+m[1]+"</li>")}else{if(u){o.push("</ul>");u=0}if(hm)o.push("<h4>"+hm[1]+"</h4>");else if(l.trim())o.push("<p>"+l+"</p>")}}if(u)o.push("</ul>");return o.join("").replace(/\u0001(\d+)\u0002/g,(m,i)=>f[i])};
+const md=s=>{const f=[];s=s.replace(/```\n?([\s\S]*?)```/g,(m,c)=>{f.push("<pre>"+hlAuto(c)+"</pre>");return "\u0001"+(f.length-1)+"\u0002"});s=esc(s).replace(/`([^`\n]+)`/g,(m,c)=>{f.push("<code>"+c+"</code>");return "\u0001"+(f.length-1)+"\u0002"});s=s.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<i>$2</i>");const o=[];let u=0;for(const l of s.split("\n")){const m=l.match(/^\s*[-*] (.*)/),hm=l.match(/^###\s+(.*)/);if(m){if(!u){o.push("<ul>");u=1}o.push("<li>"+m[1]+"</li>")}else{if(u){o.push("</ul>");u=0}if(hm)o.push("<h4>"+hm[1]+"</h4>");else if(l.trim())o.push("<p>"+l+"</p>")}}if(u)o.push("</ul>");return o.join("").replace(/\u0001(\d+)\u0002/g,(m,i)=>f[i])};
 const zLG={py:"Python",ps:"PSeInt"};
 function zq(n,e,i,x){const k=x?"x."+n+"_"+i:n+"."+i,hs=e.sol&&!(x&&x.nosol),saved=R.code[k]!==undefined?R.code[k]:e.st,tag={o:"¿Qué imprime?",f:"Completa el hueco",s:"Respuesta libre"}[e.kind];
-return `<details class="ex${R.ok[k]?" dn":""}" data-k="${k}" data-i="${i}" data-n="${n}"><summary>${x&&x.pre||""}${esc(e.t)}<span class="lg">${tag}</span></summary><div class="exb">${md(e.q)}${e.code?`<pre>${esc(e.code)}</pre>`:""}
+return `<details class="ex${R.ok[k]?" dn":""}" data-k="${k}" data-i="${i}" data-n="${n}"><summary>${x&&x.pre||""}${esc(e.t)}<span class="lg">${tag}</span></summary><div class="exb">${md(e.q)}${e.code?`<pre>${hlAuto(e.code)}</pre>`:""}
 <textarea class="ed${e.kind=="s"?"":" qa"}" spellcheck="false" autocapitalize="off" placeholder="${e.kind=="s"?"Escribe tu respuesta…":"Tu respuesta"}">${esc(saved)}</textarea>
 <div class="row">${e.kind!="s"?'<button class="b p" data-a="qchk">✔ Comprobar</button>':""}${e.kind=="o"&&e.code?'<button class="b" data-a="qrun">▶ Ver qué imprime</button>':""}${e.hint?'<button class="b" data-a="hint">💡 Pista</button>':""}${hs?'<button class="b" data-a="sol">👀 Ver respuesta</button>':""}<button class="b" data-a="ok">${R.ok[k]?"↩ Marcar pendiente":"✓ Marcar como hecho"}</button></div>
 ${e.hint?`<div class="hintx" hidden>💡 ${esc(e.hint)}</div>`:""}<pre class="out" hidden></pre><div class="fbk" hidden></div>${hs?`<div class="sol" hidden><pre>${esc(e.sol)}</pre></div>`:""}</div></details>`}
 function zcard(n,e,i,x){if(e.kind)return zq(n,e,i,x);const k=x?"x."+n+"_"+i:n+"."+i,hs=e.sol&&!(x&&x.nosol),ps=e.lang=="ps",saved=R.code[k]!==undefined?R.code[k]:e.st,inp=R.inp[k]!==undefined?R.inp[k]:e.inp;
 return `<details class="ex${R.ok[k]?" dn":""}" data-k="${k}" data-i="${i}" data-n="${n}"><summary>${x&&x.pre||""}${esc(e.t)}<span class="lg">${zLG[e.lang]}</span></summary><div class="exb">${md(e.q)}
-<textarea class="ed" spellcheck="false" autocapitalize="off" aria-label="Editor">${esc(saved)}</textarea>
+<div class="hlw" data-l="${e.lang}"><pre class="hlp" aria-hidden="true"><code></code></pre><textarea class="ed" wrap="off" spellcheck="false" autocapitalize="off" aria-label="Editor">${esc(saved)}</textarea></div>
 <details class="inp"${inp?" open":""}><summary>Entradas (una por línea${ps?", lo que lee Leer":", lo que pide input()"})</summary><textarea class="in" spellcheck="false" placeholder="Escribe aquí los datos que pide el programa">${esc(inp)}</textarea></details>
 ${e.norun?'<div class="hintx">ℹ️ Este ejercicio usa ficheros, módulos o librerías externas (numpy, pandas, matplotlib, networkx…) que no se pueden ejecutar en el navegador: pruébalo en tu ordenador (PyCharm).</div>':""}<div class="row">${e.norun?"":'<button class="b p" data-a="run">▶ Ejecutar</button>'}${ps?'<button class="b" data-a="flow">🔀 Ordinograma</button>':""}${e.tests&&e.tests.length?'<button class="b" data-a="chk">✔ Comprobar</button>':""}${e.hint?'<button class="b" data-a="hint">💡 Pista</button>':""}${hs?'<button class="b" data-a="sol">👀 Ver solución</button>':""}<button class="b" data-a="ok">${R.ok[k]?"↩ Marcar pendiente":"✓ Marcar como hecho"}</button><button class="b" data-a="rst">↺ Restaurar</button></div>
 ${e.hint?`<div class="hintx" hidden>💡 ${esc(e.hint)}</div>`:""}<pre class="out" hidden></pre><div class="fl" hidden></div><div class="fbk" hidden></div>
-${hs?`<div class="sol" hidden><pre>${esc(e.sol)}</pre>${e.solTxt||e.norun?"":'<button class="b" data-a="rs">▶ Ejecutar la solución</button><pre class="out2" hidden></pre>'}</div>`:""}</div></details>`}
+${hs?`<div class="sol" hidden><pre>${e.solTxt?esc(e.sol):hl(e.sol,e.lang)}</pre>${e.solTxt||e.norun?"":'<button class="b" data-a="rs">▶ Ejecutar la solución</button><pre class="out2" hidden></pre>'}</div>`:""}</div></details>`}
 function showUT(n,tab="t",flt=FLT){FLT=flt;view=String(n);$("lnav").style.display="none";const u=C[n],ex=exs(n);let h=`<div class="zcard"><h2>${T[n]}</h2><div class="tabs"><button class="b${tab=="t"?" p":""}" onclick="showUT(${n},'t')">📖 Teoría</button><button class="b${tab=="c"?" p":""}" onclick="showUT(${n},'c')">📝 Chuleta</button><button class="b${tab=="e"?" p":""}" onclick="showUT(${n},'e')">✍️ Ejercicios (${ex.length})</button></div>`;
-if(tab=="t"){const hs=[];let b="",ul=0;u.theory.forEach(([k,t])=>{if(ul&&k!="li"){b+="</ul>";ul=0}if(k=="h2"){hs.push(t);b+=`<h2 id="s${n}_${hs.length-1}">${esc(t)}</h2>`}else if(k=="h3")b+=`<h3>${esc(t)}</h3>`;else if(k=="li"){if(!ul){b+="<ul>";ul=1}b+=`<li>${esc(t)}</li>`}else if(k=="code")b+=`<pre>${esc(t)}</pre>`;else if(k=="html")b+=t;else b+=`<p>${esc(t)}</p>`});if(ul)b+="</ul>";h+=`<p class="sin">Resumen de los apuntes del profesor. Los diagramas e imágenes de los PDFs no se incluyen.</p><div class="toc">${hs.map((t,i)=>`<a href="#s${n}_${i}" onclick="document.getElementById('s${n}_${i}').scrollIntoView();return false">${esc(t)}</a>`).join("")}</div><div class="th">${b}</div></div>`}
+if(tab=="t"){const hs=[];let b="",ul=0;u.theory.forEach(([k,t])=>{if(ul&&k!="li"){b+="</ul>";ul=0}if(k=="h2"){hs.push(t);b+=`<h2 id="s${n}_${hs.length-1}">${esc(t)}</h2>`}else if(k=="h3")b+=`<h3>${esc(t)}</h3>`;else if(k=="li"){if(!ul){b+="<ul>";ul=1}b+=`<li>${esc(t)}</li>`}else if(k=="code")b+=`<pre>${hlAuto(t)}</pre>`;else if(k=="html")b+=t;else b+=`<p>${esc(t)}</p>`});if(ul)b+="</ul>";h+=`<p class="sin">Resumen de los apuntes del profesor. Los diagramas e imágenes de los PDFs no se incluyen.</p><div class="toc">${hs.map((t,i)=>`<a href="#s${n}_${i}" onclick="document.getElementById('s${n}_${i}').scrollIntoView();return false">${esc(t)}</a>`).join("")}</div><div class="th">${b}</div></div>`}
 else if(tab=="c"){h+=`<p class="sin">Resumen de una página para repasar. Para guardarla o imprimirla: menú de la página → Export → PDF.</p><div class="th cheat">${md(CH[n])}</div></div>`}
 else{h+=`<div class="flt">Mostrar: <button class="b${flt=="all"?" p":""}" onclick="showUT(${n},'e','all')">Todos</button><button class="b${flt=="pend"?" p":""}" onclick="showUT(${n},'e','pend')">Pendientes</button><span id="cn">${done(n)} de ${ex.length} hechos</span></div>`;let sec=null;ex.forEach((e,i)=>{const k=n+"."+i;if(flt=="pend"&&R.ok[k])return;if(e.sec!==sec){sec=e.sec;h+=`<h3 class="sec">${esc(sec)}</h3>`;if(e.intro)h+=`<div class="sin">${md(e.intro)}</div>`}h+=zcard(n,e,i)})}
 $("main").innerHTML=h;mods();scrollTo(0,0)}
@@ -422,7 +433,7 @@ async function zact(b){const c=b.closest("details.ex"),n=+(c.dataset.n||view),e=
 if(a=="hint"){const h=c.querySelector(".hintx");h.hidden=!h.hidden;return}
 if(a=="sol"){const s=c.querySelector(".sol");s.hidden=!s.hidden;b.textContent=s.hidden?"👀 Ver solución":"🙈 Ocultar solución";return}
 if(a=="ok"){zsetDone(c,!R.ok[c.dataset.k]);return}
-if(a=="rst"){ed.value=e.st;R.code[c.dataset.k]=e.st;sv2();out.hidden=true;fb.hidden=true;fl.hidden=true;return}
+if(a=="rst"){ed.value=e.st;hlUpd(ed);R.code[c.dataset.k]=e.st;sv2();out.hidden=true;fb.hidden=true;fl.hidden=true;return}
 if(a=="qchk"){const v=znzp(ed.value),A=e.ans;let ok=false;if(v){ok=A.some(x=>znzp(x)==v);if(!ok&&A.length>1){const p=ed.value.split(/[,;]/).map(znzp);ok=p.length==A.length&&A.every((x,j)=>znzp(x)==p[j])}}if(ok){zshow(fb,"¡Correcto!","fb ok fbk");zsetDone(c,true)}else{zfail(c.dataset.k);zshow(fb,"Todavía no. Mira la pista o pulsa «Ver respuesta».","fb ko fbk")}return}
 if(a=="qrun"){out.hidden=false;out.className="out";out.textContent="Ejecutando…";if(/←|<-|Escribir|[Mm]ientras|imprimir/.test(e.code)){try{out.textContent=PS.run(PS.parse("Algoritmo X\n"+e.code+"\nFinAlgoritmo"),[]).trim()||"(no escribe nada)"}catch(x){out.textContent="Error · "+x.message}return}
 const mi=e.code.match(/escrib\w+\s+["']?([^"'\n)#]+)/),[r,er]=await zrp(e.code,mi?mi[1].trim():"",true);out.textContent=((r||"")+(er?"⚠ "+er:""))||"(no imprime nada)";return}
@@ -505,5 +516,30 @@ document.querySelector("h1").onclick=showHome;
 $("main").addEventListener("toggle",ev=>{const d=ev.target;if(d.matches&&d.matches("details.ex")&&d.open&&d.dataset.k&&!d.dataset.k.startsWith("x.")){const[n,i]=d.dataset.k.split(".");R.last={n:+n,i:+i};sv2()}},true);
 $("main").addEventListener("keydown",ev=>{if(ev.key=="Enter"&&(ev.ctrlKey||ev.metaKey)&&ev.target.classList.contains("ed")){const b=ev.target.closest("details.ex").querySelector('[data-a="run"],[data-a="qchk"]');if(b){ev.preventDefault();b.click()}}});
 const up=document.createElement("button");up.id="up";up.textContent="↑";up.setAttribute("aria-label","Subir");up.onclick=()=>scrollTo({top:0,behavior:"smooth"});document.body.appendChild(up);addEventListener("scroll",()=>{up.style.display=scrollY>700?"block":"none"});
+
+/* ---------- resaltado de sintaxis ---------- */
+var PYK=new Set("False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(" "));
+var PYB=new Set("print input int float str bool len range list dict set tuple abs round min max sum sorted reversed enumerate zip map filter open type isinstance super object format any all id chr ord hex bin oct divmod pow repr iter next".split(" "));
+var PSK=new Set("algoritmo finalgoritmo proceso finproceso subproceso finsubproceso funcion finfuncion inicio fin definir dimension como entero real caracter cadena texto logico leer escribir imprimir mostrar si entonces sino finsi mientras hacer finmientras repetir hasta que para con paso finpara segun caso de otro finsegun mod y o no verdadero falso sin saltar".split(" "));
+var PSB=new Set("trunc raiz abs redon azar aleatorio longitud mayusculas minusculas subcadena concatenar convertiranumero convertiratexto sen cos tan ln exp".split(" "));
+function lg(c){return /Algoritmo|\bFinSi\b|\bfin si\b|^\s*(Inicio|Leer|Escribir|Definir)\b|<-|←|\bimprimir\(|\bmientras\b.*\bhacer\b/im.test(c)?"ps":"py"}
+function hlAuto(c){return hl(c,lg(c))}
+function hl(c,l){return l=="ps"?hlPs(c):hlPy(c)}
+function hlPy(c){let o="",m,p=0,prev="";const X=/(#[^\n]*)|("""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|[fFrRbB]{0,2}"(?:\\.|[^"\\\n])*"?|[fFrRbB]{0,2}'(?:\\.|[^'\\\n])*'?)|(\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|(@\w+)|\b([A-Za-z_]\w*)\b/g;
+while((m=X.exec(c))){o+=esc(c.slice(p,m.index));p=X.lastIndex;const t=m[0];
+if(m[1]){o+=`<i class="c">${esc(t)}</i>`;prev=""}else if(m[2]){o+=`<i class="s">${esc(t)}</i>`;prev=""}else if(m[3]){o+=`<i class="n">${t}</i>`;prev=""}else if(m[4]){o+=`<i class="d">${esc(t)}</i>`;prev=""}
+else{const k=PYK.has(t)?"k":PYB.has(t)?"b":(prev=="def"||prev=="class")?"f":(t=="self"||t=="cls")?"d":(c[p]=="(")?"f":"";o+=k?`<i class="${k}">${t}</i>`:t;prev=t}}
+return o+esc(c.slice(p))}
+function hlPs(c){let o="",m,p=0;const X=/(\/\/[^\n]*)|("[^"\n]*"?|'[^'\n]*'?)|(\b\d+(?:[.,]\d+)?\b)|(<-|←)|\b([A-Za-zÁÉÍÓÚáéíóúñÑ_]\w*)\b/g;
+while((m=X.exec(c))){o+=esc(c.slice(p,m.index));p=X.lastIndex;const t=m[0];
+if(m[1])o+=`<i class="c">${esc(t)}</i>`;else if(m[2])o+=`<i class="s">${esc(t)}</i>`;else if(m[3])o+=`<i class="n">${t}</i>`;else if(m[4])o+=`<i class="d">${t}</i>`;
+else{const q=t.toLowerCase(),k=PSK.has(q)?"k":PSB.has(q)?"b":"";o+=k?`<i class="${k}">${t}</i>`:t}}
+return o+esc(c.slice(p))}
+function hlUpd(ta){const w=ta.parentNode;if(!w||!w.classList.contains("hlw"))return;const pr=w.querySelector(".hlp");pr.firstChild.innerHTML=hl(ta.value,w.dataset.l)+"\n";pr.scrollTop=ta.scrollTop;pr.scrollLeft=ta.scrollLeft}
+function hlAll(){$("main").querySelectorAll(".hlw:not([data-h])").forEach(w=>{w.dataset.h=1;hlUpd(w.querySelector("textarea"))})}
+new MutationObserver(hlAll).observe($("main"),{childList:true,subtree:true});
+$("main").addEventListener("input",ev=>{if(ev.target.classList&&ev.target.classList.contains("ed"))hlUpd(ev.target)});
+$("main").addEventListener("scroll",ev=>{const t=ev.target;if(t.classList&&t.classList.contains("ed")&&t.parentNode.classList.contains("hlw")){const p=t.parentNode.querySelector(".hlp");p.scrollTop=t.scrollTop;p.scrollLeft=t.scrollLeft}},true);
+hlAll();
 </script>
 </body></html>
