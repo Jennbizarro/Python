@@ -131,6 +131,7 @@ details.expd{margin:8px 0;border:1px dashed var(--line);border-radius:10px;paddi
 .vt{width:100%;border-collapse:collapse;font:13.5px ui-monospace,Menlo,Consolas,monospace}.vt td{padding:4px 10px;border:1px solid var(--line)}.vt td:first-child{width:38%;color:var(--mut)}
 .vt tr.ch td{background:color-mix(in srgb,var(--ac) 16%,transparent);font-weight:700}.stout{min-height:40px;max-height:200px;overflow:auto;white-space:pre-wrap}
 .filt{margin:6px 0 10px}.filt .flt{margin:4px 0}.fl0{min-width:56px;color:var(--mut);font-size:.9rem}
+.gl.calc{border-left:4px solid var(--ac)}.gl.calc p{margin:5px 0}.gl.calc ul{margin:4px 0 4px 1.1em}
 </style>
 <script src="brython.min.js"></script>
 <script src="brython_stdlib.js"></script>
@@ -721,7 +722,7 @@ function gloss(e){const t=(e.q||"")+" "+(e.t||""),m=GL.filter(g=>g[0].test(t)).s
 function zcan(e){return !!(e.sol&&!e.solTxt&&!e.norun&&!/random|azar|time\.|datetime/i.test(e.sol)&&(e.lang=="py"||e.lang=="ps"))}
 function zorg(e){return e.org=="exam"?'<span class="lg org p">📜 Examen real</span>':e.org=="prof"?'<span class="lg org p">📘 Del profesor</span>':'<span class="lg org o">✏️ Inventado</span>'}
 function zcard(n,e,i,x){if(e.kind)return zq(n,e,i,x);const k=x?"x."+n+"_"+i:n+"."+i,hs=e.sol&&!(x&&x.nosol),ps=e.lang=="ps",saved=R.code[k]!==undefined?R.code[k]:e.st,inp=R.inp[k]!==undefined?R.inp[k]:e.inp,cmp=hs&&zcan(e),tst=e.tests&&e.tests.length,prof=e.org=="prof";
-return `<details class="ex${R.ok[k]?" dn":""}" data-k="${k}" data-i="${i}" data-n="${n}"><summary>${x&&x.pre||""}${esc(e.t)}<span class="lg">${zLG[e.lang]}</span>${zorg(e)}</summary><div class="exb">${md(e.q)}${gloss(e)}
+return `<details class="ex${R.ok[k]?" dn":""}" data-k="${k}" data-i="${i}" data-n="${n}"><summary>${x&&x.pre||""}${esc(e.t)}<span class="lg">${zLG[e.lang]}</span>${zorg(e)}</summary><div class="exb">${md(e.q)}${calcBox(e)}${gloss(e)}
 ${cmp?`<details class="expd"><summary>📘 Ver el resultado que debe salir (sin ver el código)</summary><div class="exin"></div><pre class="expo">Calculando…</pre></details>`:""}
 ${e.norun?'<div class="hintx">ℹ️ Este ejercicio usa ficheros, módulos o librerías externas (numpy, pandas, matplotlib…) que no se pueden ejecutar en el navegador: pruébalo en tu ordenador (PyCharm).</div>':""}
 <div class="cols"><div class="mine"><h4>✍️ Tu solución</h4>
@@ -762,5 +763,32 @@ $("main").addEventListener("change",ev=>{const t=ev.target;if(t.classList&&t.cla
 function startPrev(){const mi=+$("es").value;for(const o of [R.ok,R.code,R.inp])for(const k in o)if(k.startsWith("x."))delete o[k];sv2();EXM={sel:XS[7].map((e,i)=>({n:7,i})),t0:Date.now(),limit:mi*60000,over:false,us:[7]};renderExam()}
 
 function setOrg(n,o){ORG=o;showUT(n,"e",FLT)}
+
+/* ---------- cómo se calcula (fórmulas y ejemplos resueltos) ---------- */
+var CALC=[
+[/porcentaje de niños/i,"**Porcentaje de una parte:** `parte × 100 / total`.\nEjemplo: 12 niños y 18 niñas → total 30 → niños `12×100/30 = 40 %` y niñas `18×100/30 = 60 %`."],
+[/descuento del 15/i,"**Descuento del 15 %:** se paga el 85 %, es decir `importe × (1 − 0,15) = importe × 0,85`. Solo si el mes es octubre; si no, se cobra el importe entero.\nEjemplo: 200 € en octubre → `200 × 0,85 = 170 €`."],
+[/promedio global obtenido/i,"**Promedio:** suma de las 6 notas ÷ 6.\n- Si promedio ≥ 5: pagas `matrícula × 0,70` (30 % de descuento) y **sin IVA**.\n- Si promedio < 5: matrícula completa **más** el 10 % de IVA: `matrícula × 1,10`.\nEjemplo con matrícula de 1000 €: promedio 6,5 → 700 €; promedio 4 → 1100 €."],
+[/20\s*€\s*por hora|20€ por hora/i,"**Sueldo con horas extra:** hasta 40 h, `horas × 20`. Si pasa de 40: `40 × 20 + (horas − 40) × 25` (solo las horas que pasan de 40 se pagan a 25 €).\nEjemplo: 45 h → `800 + 5×25 = 925 €`."],
+[/salario neto semanal/i,"**Bruto:** las primeras 35 h a tarifa normal y el resto a 1,5 veces: `35×tarifa + (horas−35)×tarifa×1,5` (si trabaja 35 h o menos, `horas × tarifa`).\n**Impuestos por tramos** (cada porcentaje se aplica solo a la parte del bruto que cae en su tramo): 0 € a 500 € → 0 %; de 500 a 900 € → 25 %; lo que pase de 900 € → 45 %.\n**Neto** = bruto − impuestos.\nEjemplo: 40 h a 15 €/h → bruto `35×15 + 5×15×1,5 = 637,5 €`; impuestos `(637,5 − 500)×0,25 = 34,375 €`; neto `603,125 €`.\nCon un bruto de 1000 €: impuestos `400×0,25 + 100×0,45 = 145 €`."],
+[/porcentaje de descuento/i,"**Porcentaje de descuento realizado:** `(precio − precio de venta) × 100 / precio`.\nEjemplo: artículo de 80 € vendido a 60 € → `(80 − 60) × 100 / 80 = 25 %`."],
+[/milla marina/i,"**Millas a metros:** `metros = millas × 1852`. Ojo: «1.852» con punto es mil ochocientos cincuenta y dos (punto de millar), no uno coma ocho.\nEjemplo: 3 millas → `3 × 1852 = 5556 m`."],
+[/consumo de un coche/i,"**Consumo a los 100 km:** primero los litros, `litros = gasto ÷ precio del litro`, y luego `consumo = litros × 100 ÷ km recorridos`.\nEjemplo: gasto 60 €, litro a 1,50 € y 500 km → 40 L → `40 × 100 / 500 = 8 L/100 km`."],
+[/coste de la vida/i,"**Variación del coste de la vida (%):** `(total este año − total año pasado) × 100 / total año pasado`, sumando los tres productos de cada año.\nEjemplo: año pasado `10+20+30 = 60 €`, este año `11+21+33 = 65 €` → `(65 − 60) × 100 / 60 = 8,33 %`."],
+[/índice de masa corporal/i,"**IMC** = `peso / estatura²` (peso en kg, estatura en metros). Se redondea con `round(imc, 2)`.\nEjemplo: 70 kg y 1,75 m → `70 / 1,75² = 70 / 3,0625 = 22,86`."],
+[/cociente <c> y un resto/i,"**División entera:** `n // m` es el cociente y `n % m` el resto, y siempre se cumple `n = m × c + r`.\nEjemplo: 17 entre 5 → «17 entre 5 da un cociente 3 y un resto 2» (porque `5×3 + 2 = 17`)."],
+[/payaso/i,"**Peso del paquete** (en gramos) = `payasos × 112 + muñecas × 75`.\nEjemplo: 3 payasos y 2 muñecas → `336 + 150 = 486 g`."],
+[/4% de inter[eé]s/i,"**Interés anual (compuesto):** cada año el saldo se multiplica por `1,04`, y el interés del año siguiente se calcula sobre el saldo nuevo. Redondea cada cantidad con `round(x, 2)`.\nEjemplo: 1000 € → año 1 `1040,00`; año 2 `1081,60`; año 3 `1124,86`."],
+[/barras de pan a 3[.,]49/i,"**Pan que no es del día:** tiene un 60 % de descuento, así que se paga el 40 %. Por barra: descuento `3,49 × 0,60 = 2,094 €` y precio `3,49 × 0,40 = 1,396 €`.\n**Coste total** = `barras × 3,49 × 0,40`.\nEjemplo: 5 barras → `5 × 1,396 = 6,98 €`."],
+[/Fahrenheit/i,"**Fahrenheit a Celsius:** `C = (5/9) × (F − 32)`. En Python usa `5/9` (división decimal).\nEjemplo: 212 °F → `(5/9) × 180 = 100 °C`; 98,6 °F → `37 °C`."],
+[/ecuaci[oó]n de segundo grado/i,"**Ecuación** `ax² + bx + c = 0`: discriminante `D = b² − 4ac` y soluciones `x = (−b ± √D) / (2a)` (una con `+` y otra con `−`; necesita `a ≠ 0`). La raíz cuadrada es `math.sqrt(D)` o `D ** 0.5`.\nEjemplo: `x² − 5x + 6 = 0` (a=1, b=−5, c=6): `D = 25 − 24 = 1` → `x = (5 ± 1)/2` → **3** y **2**."],
+[/conversor de divisas/i,"**El enunciado no da los tipos de cambio:** fija los tuyos (por ejemplo 1 € = 1,08 $ y 1 € = 0,86 £) y convierte siempre **pasando por euros**: de $ a € se divide entre 1,08, y de € a £ se multiplica por 0,86.\nEjemplo: 100 $ → `100 / 1,08 = 92,59 €` → `92,59 × 0,86 = 79,63 £`."],
+[/velocidad inicial de un móvil/i,"**Movimiento uniforme (velocidad constante):** `distancia = velocidad × tiempo`.\nEjemplo: 7 m/s durante 3 s → segundo 1: 7 m, segundo 2: 14 m, segundo 3: 21 m."],
+[/elevado a B|A elevado a/i,"**Potencia con bucle:** `A^B = A × A × … × A` (B veces). Usa un acumulador que empieza en **1** (no en 0) y multiplícalo por A, B veces.\nEjemplo: `2^5 → 1·2·2·2·2·2 = 32`."],
+[/sustituir cada uno de los caracteres/i,"**Desplazar n posiciones con vuelta al principio:** letra = `(posición + n) mod 26`; dígito = `(dígito + n) mod 10`.\nEjemplo con n = 2: `a→c`, `y→a`, `z→b`; dígitos `0→2`, `9→1`. En Python: `chr((ord(c) - ord('a') + n) % 26 + ord('a'))` para minúsculas (con `ord('A')` para mayúsculas)."],
+[/corona circular/i,"**Corona circular** = círculo grande − círculo pequeño: `π·R² − π·r²`, o `area(R) − area(r)` usando la función. R es el radio mayor y r el menor.\nEjemplo: R = 5 y r = 3 → `78,54 − 28,27 = 50,27`."],
+[/transcurrido un segundo/i,"**Sumar un segundo con «llevada»:** `segundos + 1`; si llega a 60, pasa a 0 y se suma 1 a los minutos; si los minutos llegan a 60, pasan a 0 y se suma 1 a las horas; si las horas llegan a 24, pasan a 0.\nEjemplo: 23:59:59 → 00:00:00."]
+];
+function calcBox(e){const t=e.q||"",m=CALC.filter(c=>c[0].test(t)).slice(0,2);return m.length?`<div class="gl calc">🧮 <b>Cómo se calcula</b>${m.map(c=>md(c[1])).join("")}</div>`:""}
 </script>
 </body></html>
