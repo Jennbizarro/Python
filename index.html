@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#7c3aed"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Python DAW"><script>window.PKG=1;if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script><title>Programación DAW · Python</title>
+<title>Programación DAW · Python</title>
 <meta name="claude:search" content="Curso interactivo de programación en Python para 1º DAW: teoría y ejercicios de las unidades 1 a 6 (algoritmos, pseudocódigo y PSeInt con ordinogramas, estructuras de control, programación orientada a objetos). Cada ejercicio se puede ejecutar y tiene solución. Similar a Coddy o Exercism.">
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--ink:#16203a;--mut:#5b6785;--line:#d9dff0;--ac:#2f4bff;--acink:#fff;--ok:#12805c;--okbg:#dff5ec;--bad:#b42318;--badbg:#fde4e1;--ed:#0f1630;--edink:#e8ecff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -157,8 +157,8 @@ select{font:inherit;font-size:.92rem;padding:5px 8px;border:1px solid var(--line
 .hl1 ol{margin:6px 0 2px 1.3em;padding:0}.hl1 li{margin:3px 0}
 @media(max-width:900px){.xc{width:auto}}
 </style>
-<script src="brython.min.js"></script>
-<script src="brython_stdlib.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/brython@3.12.5/brython.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/brython@3.12.5/brython_stdlib.js"></script>
 <script type="text/python" id="runner">
 import sys, re, json
 from browser import window
@@ -572,7 +572,7 @@ const zfail=k=>{if(k.startsWith("x."))return;R.fail[k]=(R.fail[k]||0)+1;sv2();mo
 function zsetDone(zcard,v){const k=zcard.dataset.k;if(v){R.ok[k]=1;delete R.fail[k]}else delete R.ok[k];sv2();zcard.classList.toggle("dn",!!v);zcard.querySelector('[data-a="ok"]').textContent=v?"↩ Marcar pendiente":"✓ Marcar como hecho";mods();gp();const f=document.querySelector(".filt");if(f&&!isNaN(+view))f.innerHTML=filtHtml(+view,FLT)}
 const zshow=(el,t,cls)=>{el.hidden=false;el.textContent=t;if(cls!==undefined)el.className=cls};
 async function zact(b){const c=b.closest("details.ex"),n=+(c.dataset.n||view),e=exs(n)[+c.dataset.i],a=b.dataset.a,ed=c.querySelector(".ed"),inp=(c.querySelector(".in")||{}).value||"",out=c.querySelector(".out"),fb=c.querySelector(".fbk"),fl=c.querySelector(".fl");
-if(a=="step"){const code=e.kind?e.code:ed.value,lang=e.kind?lg(e.code):e.lang,mi=e.kind?e.code.match(/escrib\w+\s+["']?([^"'\n)#]+)/):null;await zstart(c,lang,code,e.kind?(mi?mi[1].trim():""):inp);return}
+if(a=="step"){const sp=c.querySelector(".stp");if(sp&&!sp.hidden){sp.hidden=true;return}const code=e.kind?e.code:ed.value,lang=e.kind?lg(e.code):e.lang,mi=e.kind?e.code.match(/escrib\w+\s+["']?([^"'\n)#]+)/):null;await zstart(c,lang,code,e.kind?(mi?mi[1].trim():""):inp);return}
 if(a.length==2&&a[0]=="s"&&"0-+9x".includes(a[1])){const p=c.querySelector(".stp"),T_=p._st;if(a=="sx"){p.hidden=true;return}T_.i=a=="s0"?0:a=="s9"?T_.steps.length-1:Math.max(0,Math.min(T_.steps.length-1,T_.i+(a=="s-"?-1:1)));zstepr(p);return}
 if(a=="next"){const all=[...document.querySelectorAll("details.ex")],ix=all.indexOf(c),nx=all.slice(ix+1).find(d=>!d.classList.contains("dn"))||all[ix+1];if(nx){c.open=false;nx.open=true;nx.scrollIntoView({block:"start"})}return}
 if(a=="star"){const k=c.dataset.k;if(R.star[k])delete R.star[k];else R.star[k]=1;sv2();b.textContent=R.star[k]?"⭐ Marcado":"☆ Marcar";zmk(c);mods();return}
@@ -584,12 +584,12 @@ if(a=="sol"){const s=c.querySelector(".sol"),cl=c.querySelector(".cols");s.hidde
 if(a=="ok"){zsetDone(c,!R.ok[c.dataset.k]);return}
 if(a=="rst"){ed.value=e.st;hlUpd(ed);R.code[c.dataset.k]=e.st;sv2();out.hidden=true;fb.hidden=true;fl.hidden=true;return}
 if(a=="qchk"){const v=znzp(ed.value),A=e.ans;let ok=false;if(v){ok=A.some(x=>znzp(x)==v);if(!ok&&A.length>1){const p=ed.value.split(/[,;]/).map(znzp);ok=p.length==A.length&&A.every((x,j)=>znzp(x)==p[j])}}if(ok){zshow(fb,"¡Correcto!","fb ok fbk");zsetDone(c,true)}else{zfail(c.dataset.k);zshow(fb,"Todavía no. Mira la pista o pulsa «Ver respuesta».","fb ko fbk")}return}
-if(a=="qrun"){out.hidden=false;out.className="out";out.textContent="Ejecutando…";if(/←|<-|Escribir|[Mm]ientras|imprimir/.test(e.code)){try{out.textContent=PS.run(PS.parse("Algoritmo X\n"+e.code+"\nFinAlgoritmo"),[]).trim()||"(no escribe nada)"}catch(x){out.textContent="Error · "+x.message}return}
+if(a=="qrun"){if(!out.hidden&&out.className=="out"&&out.textContent!="Ejecutando…"&&c.dataset.qo=="1"){out.hidden=true;c.dataset.qo="";return}c.dataset.qo="1";out.hidden=false;out.className="out";out.textContent="Ejecutando…";if(/←|<-|Escribir|[Mm]ientras|imprimir/.test(e.code)){try{out.textContent=PS.run(PS.parse("Algoritmo X\n"+e.code+"\nFinAlgoritmo"),[]).trim()||"(no escribe nada)"}catch(x){out.textContent="Error · "+x.message}return}
 const mi=e.code.match(/escrib\w+\s+["']?([^"'\n)#]+)/),[r,er]=await zrp(e.code,mi?mi[1].trim():"",true);out.textContent=((r||"")+(er?"⚠ "+er:""))||"(no imprime nada)";return}
 if(a=="run"||a=="rs"){const code=a=="rs"?e.sol:ed.value,o=a=="rs"?c.querySelector(".out2"):out;o.hidden=false;o.className=a=="rs"?"out2":"out";o.textContent="Ejecutando…";
 if(e.lang=="ps"){try{const r=PS.run(PS.parse(code),zlines(inp));o.textContent=r.trim()?r:"(el algoritmo no ha escrito nada)"}catch(x){o.textContent="Error · "+x.message}}
 else{const[r,er]=await zrp(code,inp,true);o.textContent=(r||"")+(er?(r&&!r.endsWith("\n")?"\n":"")+"⚠ "+er:"")||"(el programa no ha escrito nada)"}return}
-if(a=="flow"){try{fl.innerHTML=PS.flow(PS.parse(ed.value));fl.hidden=false}catch(x){zshow(fb,"No he podido dibujar el ordinograma: "+x.message,"fb ko fbk")}return}
+if(a=="flow"){if(!fl.hidden){fl.hidden=true;return}try{fl.innerHTML=PS.flow(PS.parse(ed.value));fl.hidden=false}catch(x){zshow(fb,"No he podido dibujar el ordinograma: "+x.message,"fb ko fbk")}return}
 if(a=="chk"&&!(e.tests&&e.tests.length)){await zcmp(c,e,fb,ed,inp);return}
 if(a=="chk"){zshow(fb,"Comprobando…","fb fbk");const code=ed.value;let bad="";
 if(e.lang=="ps"){let ast;try{ast=PS.parse(code)}catch(x){zshow(fb,"Error · "+x.message,"fb ko fbk");return}
