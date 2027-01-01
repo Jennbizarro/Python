@@ -130,6 +130,7 @@ details.expd{margin:8px 0;border:1px dashed var(--line);border-radius:10px;paddi
 .vtt{font-weight:700;color:var(--tg);margin:10px 0 4px;font-size:.92rem}.vtt:first-child{margin-top:0}
 .vt{width:100%;border-collapse:collapse;font:13.5px ui-monospace,Menlo,Consolas,monospace}.vt td{padding:4px 10px;border:1px solid var(--line)}.vt td:first-child{width:38%;color:var(--mut)}
 .vt tr.ch td{background:color-mix(in srgb,var(--ac) 16%,transparent);font-weight:700}.stout{min-height:40px;max-height:200px;overflow:auto;white-space:pre-wrap}
+.filt{margin:6px 0 10px}.filt .flt{margin:4px 0}.fl0{min-width:56px;color:var(--mut);font-size:.9rem}
 </style>
 <script src="brython.min.js"></script>
 <script src="brython_stdlib.js"></script>
@@ -517,7 +518,7 @@ const sv2=()=>{try{localStorage.setItem("pydc2",JSON.stringify(R))}catch(e){}};
 const exs=n=>XS[n];
 const done=n=>Object.keys(R.ok).filter(k=>k.startsWith(n+".")).length;
 const labTot=()=>L.reduce((a,_,i)=>a+1+X[i].length,0);
-let view="1",FLT="all";
+let view="1",FLT="all",ORG="all";
 function mods(){$("mods").innerHTML=`<button class="${view=="home"?"on":""}" onclick="showHome()"><span class="mt">🏠 Inicio</span></button>`+Object.keys(T).map(n=>`<button class="${view==n?"on":""}" onclick="showUT(${n})"><span class="mt">${T[n]}</span><span class="cnt">${done(n)}/${exs(n).length}</span></button>`).join("")+`<button class="${view=="fails"?"on":""}" onclick="showFails()"><span class="mt">🔁 Repaso de fallos</span><span class="cnt">${nfails()}</span></button><button class="${view=="save"?"on":""}" onclick="showSave()"><span class="mt">💾 Mi progreso</span></button><button class="${view=="cheats"?"on":""}" onclick="showCheats()"><span class="mt">📝 Todas las chuletas</span></button><button class="${view=="exam"?"on":""}" onclick="showExam()"><span class="mt">🎯 Modo examen</span></button><button class="${view=="lab"?"on":""}" onclick="showLab()"><span class="mt">🧪 Laboratorio interactivo</span><span class="cnt">${Object.keys(S.ok).length}/${labTot()}</span></button>`;$("lnav").style.display=view=="lab"?"":"none"}
 function gp(){let e=Object.keys(S.ok).length,t=labTot();for(const n in T){e+=done(n);t+=exs(n).length}$("pb").style.width=e/t*100+"%";$("pt").textContent=`${e}/${t} ejercicios hechos`}
 const _nav=nav;nav=function(){_nav();gp();mods()};
@@ -531,7 +532,11 @@ ${e.hint?`<div class="hintx" hidden>💡 ${esc(e.hint)}</div>`:""}<pre class="ou
 function showUT(n,tab="t",flt=FLT){FLT=flt;view=String(n);$("lnav").style.display="none";const u=C[n],ex=exs(n);let h=`<div class="zcard"><h2>${T[n]}</h2><div class="tabs"><button class="b${tab=="t"?" p":""}" onclick="showUT(${n},'t')">📖 Teoría</button><button class="b${tab=="c"?" p":""}" onclick="showUT(${n},'c')">📝 Chuleta</button><button class="b${tab=="e"?" p":""}" onclick="showUT(${n},'e')">✍️ Ejercicios (${ex.length})</button></div>`;
 if(tab=="t"){const hs=[];let b="",ul=0;u.theory.forEach(([k,t])=>{if(ul&&k!="li"){b+="</ul>";ul=0}if(k=="h2"){hs.push(t);b+=`<h2 id="s${n}_${hs.length-1}">${esc(t)}</h2>`}else if(k=="h3")b+=`<h3>${esc(t)}</h3>`;else if(k=="li"){if(!ul){b+="<ul>";ul=1}b+=`<li>${esc(t)}</li>`}else if(k=="code")b+=`<pre>${hlAuto(t)}</pre>`;else if(k=="html")b+=t;else b+=`<p>${esc(t)}</p>`});if(ul)b+="</ul>";h+=`<p class="sin">Resumen de los apuntes del profesor. Los diagramas e imágenes de los PDFs no se incluyen.</p><div class="toc">${hs.map((t,i)=>`<a href="#s${n}_${i}" onclick="document.getElementById('s${n}_${i}').scrollIntoView();return false">${esc(t)}</a>`).join("")}</div><div class="th">${b}</div></div>`}
 else if(tab=="c"){h+=`<p class="sin">Resumen de una página para repasar. Para guardarla o imprimirla: menú de la página → Export → PDF.</p><div class="th cheat">${md(CH[n])}</div></div>`}
-else{h+=`<div class="flt">Mostrar: <button class="b${flt=="all"?" p":""}" onclick="showUT(${n},'e','all')">Todos</button><button class="b${flt=="pend"?" p":""}" onclick="showUT(${n},'e','pend')">Pendientes</button>${n==6?`<button class="b${flt=="ent"?" p":""}" onclick="showUT(6,'e','ent')">⭐ Solo lo que entra</button>`:""}<span id="cn">${done(n)} de ${ex.length} hechos</span></div>`;let sec=null;ex.forEach((e,i)=>{const k=n+"."+i;if(flt=="pend"&&R.ok[k])return;if(flt=="ent"&&n==6&&!e.ex)return;if(e.sec!==sec){sec=e.sec;h+=`<h3 class="sec">${esc(sec)}</h3>`;if(e.intro)h+=`<div class="sin">${md(e.intro)}</div>`}h+=zcard(n,e,i)})}
+else{const isP=e=>e.org=="prof"||e.org=="exam",np=ex.filter(isP).length,no=ex.length-np,bt=(on,oc,t)=>`<button class="b${on?" p":""}" onclick="${oc}">${t}</button>`;
+h+=`<div class="filt"><div class="flt"><span class="fl0">Origen:</span>${bt(ORG=="all",`setOrg(${n},'all')`,`Todos (${ex.length})`)}${np&&no?bt(ORG=="prof",`setOrg(${n},'prof')`,`📘 Del profesor (${np})`)+bt(ORG=="own",`setOrg(${n},'own')`,`✏️ Inventados (${no})`):""}</div>
+<div class="flt"><span class="fl0">Estado:</span>${bt(flt=="all",`showUT(${n},'e','all')`,"Todos")}${bt(flt=="pend",`showUT(${n},'e','pend')`,"Pendientes")}${n==6?bt(flt=="ent",`showUT(6,'e','ent')`,"⭐ Solo lo que entra"):""}<span id="cn">${done(n)} de ${ex.length} hechos</span></div></div>`;
+let sec=null,shown=0;ex.forEach((e,i)=>{const k=n+"."+i;if(flt=="pend"&&R.ok[k])return;if(flt=="ent"&&n==6&&!e.ex)return;if(ORG=="prof"&&!isP(e))return;if(ORG=="own"&&isP(e))return;shown++;if(e.sec!==sec){sec=e.sec;h+=`<h3 class="sec">${esc(sec)}</h3>`;if(e.intro)h+=`<div class="sin">${md(e.intro)}</div>`}h+=zcard(n,e,i)});
+if(!shown)h+=`<p class="sin">No hay ejercicios con este filtro.</p>`}
 $("main").innerHTML=h;mods();scrollTo(0,0)}
 const znzp=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
 const zLn=s=>s.split("\n").map(x=>x.trimEnd()).join("\n").trim();
@@ -571,7 +576,7 @@ mods();gp();showHome();
 /* ---------- buscador ---------- */
 let HS=null,TH=null;
 function idx(){if(HS)return;HS=[];TH=[];for(const n in XS)XS[n].forEach((e,i)=>HS.push({n,i,h:znzp([e.t,e.q,e.sec,e.code||""].join(" "))}));for(const n in C){let h2=-1,hn="";C[n].theory.forEach(([k,t])=>{if(k=="h2"){h2++;hn=t}else if(k!="html"&&k!="code")TH.push({n,h2:Math.max(h2,0),hn,t,h:znzp(t)})})}}
-function goEx(n,i){FLT="all";showUT(+n,"e","all");const d=document.querySelector('details.ex[data-i="'+i+'"]');if(d){d.open=true;d.scrollIntoView()}}
+function goEx(n,i){FLT="all";ORG="all";showUT(+n,"e","all");const d=document.querySelector('details.ex[data-i="'+i+'"]');if(d){d.open=true;d.scrollIntoView()}}
 function goTh(n,k){showUT(+n,"t");const el=document.getElementById("s"+n+"_"+k);if(el)el.scrollIntoView()}
 function doSearch(q){q=znzp(q);if(q.length<2){if(view=="search")showUT(1);return}idx();const w=q.split(" ");view="search";$("lnav").style.display="none";mods();
 const ex=HS.filter(x=>w.every(t=>x.h.includes(t))),th=TH.filter(x=>w.every(t=>x.h.includes(t)));
@@ -755,5 +760,7 @@ p.innerHTML=`<div class="stbar"><b>🐞 Paso a paso</b><button class="b" data-a=
 $("main").addEventListener("change",ev=>{const t=ev.target;if(t.classList&&t.classList.contains("srg")){const p=t.closest(".stp");p._st.i=+t.value;zstepr(p)}});
 
 function startPrev(){const mi=+$("es").value;for(const o of [R.ok,R.code,R.inp])for(const k in o)if(k.startsWith("x."))delete o[k];sv2();EXM={sel:XS[7].map((e,i)=>({n:7,i})),t0:Date.now(),limit:mi*60000,over:false,us:[7]};renderExam()}
+
+function setOrg(n,o){ORG=o;showUT(n,"e",FLT)}
 </script>
 </body></html>
