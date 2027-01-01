@@ -136,6 +136,14 @@ details.expd{margin:8px 0;border:1px dashed var(--line);border-radius:10px;paddi
 .orgsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:10px 0 12px}
 .os{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card);display:flex;flex-direction:column;gap:5px}.os b{color:var(--tg)}.os span{color:var(--mut);font-size:.88rem}
 .hbar.o i{background:#9b99a8}.uc small.og{display:block;margin-top:2px}
+
+.stm{margin-left:4px;font-size:.95rem}details.note{margin:8px 0;border:1px dashed var(--line);border-radius:10px;padding:6px 12px}details.note>summary{cursor:pointer;color:var(--mut);font-size:.9rem}
+.exb textarea.nt{width:100%;min-height:70px;margin-top:6px;font:inherit;font-size:.93rem;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.gl.notep{white-space:pre-wrap;border-left:4px solid #f5b94a;background:color-mix(in srgb,#f5b94a 10%,var(--card))}
+
+details.gl>summary{cursor:pointer;list-style:none}details.gl>summary::-webkit-details-marker{display:none}details.gl>summary::after{content:" ▾";color:var(--mut)}details.gl[open]>summary::after{content:" ▴"}.gs{color:var(--mut);font-size:.85rem;font-weight:400}
+details.gl[open]>summary{margin-bottom:6px}
+.hints{margin:8px 0}.hl1{background:color-mix(in srgb,#f5b94a 10%,var(--card));border-left:4px solid #f5b94a;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:.93rem}.hl1 pre{margin:8px 0 4px}
 </style>
 <script src="brython.min.js"></script>
 <script src="brython_stdlib.js"></script>
@@ -518,27 +526,27 @@ $("th").onclick=()=>{const d=document.documentElement,dk=getComputedStyle(d).col
 </script>
 <script>const C=JSON.parse($("cdata").textContent),XS=JSON.parse($("xdata").textContent),CH=JSON.parse($("chdata").textContent);
 const T={1:"UT1 · Introducción",2:"UT2 · Elementos de un programa",3:"UT3 · Estructuras de control",4:"UT4 · POO: conceptos",5:"UT5 · POO en Python (I)",6:"UT6 · POO en Python (II)",7:"📜 Examen del año pasado"};
-let R={ok:{},code:{},inp:{},fail:{},hist:[]};try{R=Object.assign(R,JSON.parse(localStorage.getItem("pydc2")))}catch(e){}
+let R={ok:{},code:{},inp:{},fail:{},hist:[],star:{},note:{}};try{R=Object.assign(R,JSON.parse(localStorage.getItem("pydc2")))}catch(e){}
 const sv2=()=>{try{localStorage.setItem("pydc2",JSON.stringify(R))}catch(e){}};
 const exs=n=>XS[n];
 const done=n=>Object.keys(R.ok).filter(k=>k.startsWith(n+".")).length;
 const labTot=()=>L.reduce((a,_,i)=>a+1+X[i].length,0);
 let view="1",FLT="all",ORG="all";
-function mods(){$("mods").innerHTML=`<button class="${view=="home"?"on":""}" onclick="showHome()"><span class="mt">🏠 Inicio</span></button>`+Object.keys(T).map(n=>`<button class="${view==n?"on":""}" onclick="showUT(${n})"><span class="mt">${T[n]}</span><span class="cnt">${done(n)}/${exs(n).length}</span></button>`).join("")+`<button class="${view=="fails"?"on":""}" onclick="showFails()"><span class="mt">🔁 Repaso de fallos</span><span class="cnt">${nfails()}</span></button><button class="${view=="save"?"on":""}" onclick="showSave()"><span class="mt">💾 Mi progreso</span></button><button class="${view=="cheats"?"on":""}" onclick="showCheats()"><span class="mt">📝 Todas las chuletas</span></button><button class="${view=="exam"?"on":""}" onclick="showExam()"><span class="mt">🎯 Modo examen</span></button><button class="${view=="lab"?"on":""}" onclick="showLab()"><span class="mt">🧪 Laboratorio interactivo</span><span class="cnt">${Object.keys(S.ok).length}/${labTot()}</span></button>`;$("lnav").style.display=view=="lab"?"":"none"}
+function mods(){$("mods").innerHTML=`<button class="${view=="home"?"on":""}" onclick="showHome()"><span class="mt">🏠 Inicio</span></button>`+Object.keys(T).map(n=>`<button class="${view==n?"on":""}" onclick="showUT(${n})"><span class="mt">${T[n]}</span><span class="cnt">${done(n)}/${exs(n).length}</span></button>`).join("")+`<button class="${view=="marks"?"on":""}" onclick="showMarks()"><span class="mt">⭐ Mis marcados</span><span class="cnt">${marked().length}</span></button><button class="${view=="fails"?"on":""}" onclick="showFails()"><span class="mt">🔁 Repaso de fallos</span><span class="cnt">${nfails()}</span></button><button class="${view=="save"?"on":""}" onclick="showSave()"><span class="mt">💾 Mi progreso</span></button><button class="${view=="cheats"?"on":""}" onclick="showCheats()"><span class="mt">📝 Todas las chuletas</span></button><button class="${view=="exam"?"on":""}" onclick="showExam()"><span class="mt">🎯 Modo examen</span></button><button class="${view=="lab"?"on":""}" onclick="showLab()"><span class="mt">🧪 Laboratorio interactivo</span><span class="cnt">${Object.keys(S.ok).length}/${labTot()}</span></button>`;$("lnav").style.display=view=="lab"?"":"none"}
 function gp(){let e=Object.keys(S.ok).length,t=labTot();for(const n in T){e+=done(n);t+=exs(n).length}$("pb").style.width=e/t*100+"%";$("pt").textContent=`${e}/${t} ejercicios hechos`}
 const _nav=nav;nav=function(){_nav();gp();mods()};
 const md=s=>{const f=[];s=s.replace(/```\n?([\s\S]*?)```/g,(m,c)=>{f.push("<pre>"+hlAuto(c)+"</pre>");return "\u0001"+(f.length-1)+"\u0002"});s=esc(s).replace(/`([^`\n]+)`/g,(m,c)=>{f.push("<code>"+c+"</code>");return "\u0001"+(f.length-1)+"\u0002"});s=s.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<i>$2</i>");const o=[];let u=0;for(const l of s.split("\n")){const m=l.match(/^\s*[-*] (.*)/),hm=l.match(/^###\s+(.*)/);if(m){if(!u){o.push("<ul>");u=1}o.push("<li>"+m[1]+"</li>")}else{if(u){o.push("</ul>");u=0}if(hm)o.push("<h4>"+hm[1]+"</h4>");else if(l.trim())o.push("<p>"+l+"</p>")}}if(u)o.push("</ul>");return o.join("").replace(/\u0001(\d+)\u0002/g,(m,i)=>f[i])};
 const zLG={py:"Python",ps:"PSeInt"};
 function zq(n,e,i,x){const k=x?"x."+n+"_"+i:n+"."+i,hs=e.sol&&!(x&&x.nosol),saved=R.code[k]!==undefined?R.code[k]:e.st,tag={o:"¿Qué imprime?",f:"Completa el hueco",s:"Respuesta libre"}[e.kind];
-return `<details class="ex${R.ok[k]?" dn":""}" data-k="${k}" data-i="${i}" data-n="${n}"><summary>${x&&x.pre||""}${esc(e.t)}<span class="lg">${tag}</span>${zorg(e)}${e.nocae?'<span class="lg nc">⛔ No entra</span>':""}</summary><div class="exb">${md(e.q)}${e.code?`<pre>${hlAuto(e.code)}</pre>`:""}
+return `<details class="ex${R.ok[k]?" dn":""}" data-k="${k}" data-i="${i}" data-n="${n}"><summary>${x&&x.pre||""}${esc(e.t)}<span class="lg">${tag}</span>${zorg(e)}${e.nocae?'<span class="lg nc">⛔ No entra</span>':""}${zstm(k,x)}</summary><div class="exb">${md(e.q)}${e.code?`<pre>${hlAuto(e.code)}</pre>`:""}
 <textarea class="ed${e.kind=="s"?"":" qa"}" spellcheck="false" autocapitalize="off" placeholder="${e.kind=="s"?"Escribe tu respuesta…":"Tu respuesta"}">${esc(saved)}</textarea>
-<div class="row">${e.kind!="s"?'<button class="b p" data-a="qchk">✔ Comprobar</button>':""}${e.kind=="o"&&e.code?'<button class="b" data-a="qrun">▶ Ver qué imprime</button><button class="b" data-a="step">🐞 Paso a paso</button>':""}${e.hint?'<button class="b" data-a="hint">💡 Pista</button>':""}${hs?'<button class="b" data-a="sol">👀 Ver respuesta</button>':""}<button class="b" data-a="ok">${R.ok[k]?"↩ Marcar pendiente":"✓ Marcar como hecho"}</button><button class="b" data-a="next">➡ Siguiente</button></div>
-${e.hint?`<div class="hintx" hidden>💡 ${esc(e.hint)}</div>`:""}<pre class="out" hidden></pre><div class="fbk" hidden></div>${hs?`<div class="sol" hidden><pre>${esc(e.sol)}</pre></div>`:""}<div class="stp" hidden></div></div></details>`}
+${znote(k,x)}<div class="row">${e.kind!="s"?'<button class="b p" data-a="qchk">✔ Comprobar</button>':""}${e.kind=="o"&&e.code?'<button class="b" data-a="qrun">▶ Ver qué imprime</button><button class="b" data-a="step">🐞 Paso a paso</button>':""}${e.hint?'<button class="b" data-a="hint">💡 Pista</button>':""}${hs?'<button class="b" data-a="sol">👀 Ver respuesta</button>':""}<button class="b" data-a="ok">${R.ok[k]?"↩ Marcar pendiente":"✓ Marcar como hecho"}</button>${zstar(k,x)}<button class="b" data-a="next">➡ Siguiente</button></div>
+${e.hint?`<div class="hintx" hidden>💡 ${esc(e.hint)}</div>`:""}<pre class="out" hidden></pre><div class="fbk" hidden></div>${hs?`<div class="sol" hidden><div class="row"><button class="b" data-a="copy">📋 Copiar</button></div><pre>${esc(e.sol)}</pre></div>`:""}<div class="stp" hidden></div></div></details>`}
 function showUT(n,tab="t",flt=FLT){FLT=flt;view=String(n);$("lnav").style.display="none";const u=C[n],ex=exs(n);let h=`<div class="zcard"><h2>${T[n]}</h2><div class="tabs"><button class="b${tab=="t"?" p":""}" onclick="showUT(${n},'t')">📖 Teoría</button><button class="b${tab=="c"?" p":""}" onclick="showUT(${n},'c')">📝 Chuleta</button><button class="b${tab=="e"?" p":""}" onclick="showUT(${n},'e')">✍️ Ejercicios (${ex.length})</button></div>`;
 if(tab=="t"){const hs=[];let b="",ul=0;u.theory.forEach(([k,t])=>{if(ul&&k!="li"){b+="</ul>";ul=0}if(k=="h2"){hs.push(t);b+=`<h2 id="s${n}_${hs.length-1}">${esc(t)}</h2>`}else if(k=="h3")b+=`<h3>${esc(t)}</h3>`;else if(k=="li"){if(!ul){b+="<ul>";ul=1}b+=`<li>${esc(t)}</li>`}else if(k=="code")b+=`<pre>${hlAuto(t)}</pre>`;else if(k=="html")b+=t;else b+=`<p>${esc(t)}</p>`});if(ul)b+="</ul>";h+=`<p class="sin">Resumen de los apuntes del profesor. Los diagramas e imágenes de los PDFs no se incluyen.</p><div class="toc">${hs.map((t,i)=>`<a href="#s${n}_${i}" onclick="document.getElementById('s${n}_${i}').scrollIntoView();return false">${esc(t)}</a>`).join("")}</div><div class="th">${b}</div></div>`}
 else if(tab=="c"){h+=`<p class="sin">Resumen de una página para repasar. Para guardarla o imprimirla: menú de la página → Export → PDF.</p><div class="th cheat">${md(CH[n])}</div></div>`}
 else{const isP_=isP;h+=`<div class="filt">${filtHtml(n,flt)}</div>`;
-let sec=null,shown=0;ex.forEach((e,i)=>{const k=n+"."+i;if(flt=="pend"&&R.ok[k])return;if(flt=="ent"&&n==6&&!e.ex)return;if(ORG=="prof"&&!isP(e))return;if(ORG=="own"&&isP(e))return;shown++;if(e.sec!==sec){sec=e.sec;h+=`<h3 class="sec">${esc(sec)}</h3>`;if(e.intro)h+=`<div class="sin">${md(e.intro)}</div>`}h+=zcard(n,e,i)});
+let sec=null,shown=0;ex.forEach((e,i)=>{const k=n+"."+i;if(flt=="pend"&&R.ok[k])return;if(flt=="star"&&!(R.star[k]||(R.note[k]&&R.note[k].trim())))return;if(flt=="ent"&&n==6&&!e.ex)return;if(ORG=="prof"&&!isP(e))return;if(ORG=="own"&&isP(e))return;shown++;if(e.sec!==sec){sec=e.sec;h+=`<h3 class="sec">${esc(sec)}</h3>`;if(e.intro)h+=`<div class="sin">${md(e.intro)}</div>`}h+=zcard(n,e,i)});
 if(!shown)h+=`<p class="sin">No hay ejercicios con este filtro.</p>`}
 $("main").innerHTML=h;mods();scrollTo(0,0)}
 const znzp=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
@@ -554,6 +562,9 @@ async function zact(b){const c=b.closest("details.ex"),n=+(c.dataset.n||view),e=
 if(a=="step"){const code=e.kind?e.code:ed.value,lang=e.kind?lg(e.code):e.lang,mi=e.kind?e.code.match(/escrib\w+\s+["']?([^"'\n)#]+)/):null;await zstart(c,lang,code,e.kind?(mi?mi[1].trim():""):inp);return}
 if(a.length==2&&a[0]=="s"&&"0-+9x".includes(a[1])){const p=c.querySelector(".stp"),T_=p._st;if(a=="sx"){p.hidden=true;return}T_.i=a=="s0"?0:a=="s9"?T_.steps.length-1:Math.max(0,Math.min(T_.steps.length-1,T_.i+(a=="s-"?-1:1)));zstepr(p);return}
 if(a=="next"){const all=[...document.querySelectorAll("details.ex")],ix=all.indexOf(c),nx=all.slice(ix+1).find(d=>!d.classList.contains("dn"))||all[ix+1];if(nx){c.open=false;nx.open=true;nx.scrollIntoView({block:"start"})}return}
+if(a=="star"){const k=c.dataset.k;if(R.star[k])delete R.star[k];else R.star[k]=1;sv2();b.textContent=R.star[k]?"⭐ Marcado":"☆ Marcar";zmk(c);mods();return}
+if(a=="copy"||a=="copyme"){await zcopy(a=="copy"?c.querySelector(".sol pre").innerText:ed.value,b);return}
+if(a=="hint"&&c.querySelector(".hints")){const box=c.querySelector(".hints"),lv=(+box.dataset.lv||0)+1;if(lv>3)return;box.dataset.lv=lv;box.insertAdjacentHTML("beforeend",zhint(e,lv));b.textContent=lv<3?`💡 Otra pista (${lv+1}/3)`:"💡 Sin más pistas";if(lv>=3)b.disabled=true;return}
 if(a=="hint"){const h=c.querySelector(".hintx");h.hidden=!h.hidden;return}
 if(a=="sol"){const s=c.querySelector(".sol"),cl=c.querySelector(".cols");s.hidden=!s.hidden;if(cl)cl.classList.toggle("two",!s.hidden);b.textContent=s.hidden?(b.textContent.includes("propuesta")?"👀 Ver solución propuesta":b.textContent.includes("profesor")?"👀 Ver solución del profesor":"👀 Ver respuesta"):"🙈 Ocultar";if(!s.hidden){const xo=s.querySelector(".expo2");if(xo){xo.hidden=false;xo.textContent="Calculando…";s.querySelector(".exin").textContent=zinl(e);zexp(e).then(t=>{xo.textContent="Resultado: \n"+t})}}return}
 if(a=="ok"){zsetDone(c,!R.ok[c.dataset.k]);return}
@@ -572,7 +583,7 @@ for(const [ti,ex_,fl_] of e.tests){let o;try{o=PS.run(ast,ti)}catch(x){bad="Con 
 else{for(const [ti,ex_,xt] of e.tests){const[o,er]=await zrp(code+(xt?"\n"+xt:""),ti.join("\n"),false);if(er){bad="Error en tu código: "+er;break}if(zLn(o)!=zLn(ex_)){bad="Con entrada ["+ti.join(", ")+"] esperaba:\n"+ex_+"\n\ny tu programa mostró:\n"+(o.trim()||"(nada)");break}}}
 if(bad){zfail(c.dataset.k);zshow(fb,bad,"fb ko fbk")}else{zshow(fb,"Correcto: pasa todas las pruebas.","fb ok fbk");zsetDone(c,true)}}}
 $("main").addEventListener("click",ev=>{const b=ev.target.closest("button[data-a]");if(b)zact(b)});
-$("main").addEventListener("input",ev=>{const t=ev.target,c=t.closest("details.ex");if(!c)return;if(t.classList.contains("ed"))R.code[c.dataset.k]=t.value;else if(t.classList.contains("in"))R.inp[c.dataset.k]=t.value;sv2()});
+$("main").addEventListener("input",ev=>{const t=ev.target,c=t.closest("details.ex");if(!c)return;if(t.classList.contains("ed"))R.code[c.dataset.k]=t.value;else if(t.classList.contains("in"))R.inp[c.dataset.k]=t.value;else if(t.classList.contains("nt")){if(t.value.trim())R.note[c.dataset.k]=t.value;else delete R.note[c.dataset.k];zmk(c);mods()}sv2()});
 $("main").addEventListener("keydown",ev=>{if(ev.key=="Tab"&&ev.target.classList.contains("ed")){ev.preventDefault();const t=ev.target;t.setRangeText("    ",t.selectionStart,t.selectionEnd,"end");t.dispatchEvent(new Event("input",{bubbles:true}))}});
 function showLab(){view="lab";$("lnav").style.display="";go(S.done.length<L.length?S.done.length:0)}
 mods();gp();showHome();
@@ -626,7 +637,7 @@ $("main").innerHTML=`<div class="card"><h2>💾 Mi progreso</h2><p>Tu progreso (
 async function cpSave(){const t=$("sv");t.select();let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){try{ok=document.execCommand("copy")}catch(x){}}$("sm").textContent=ok?"Copiado ✓":"Selecciónalo y cópialo a mano (Ctrl+C)"}
 function dlSave(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("sv").value],{type:"application/json"}));a.download="progreso-python-daw.json";a.click()}
 function fileSave(i){const f=i.files[0];if(f)f.text().then(ldSave)}
-function ldSave(t){const card=$("main").querySelector(".card"),m=document.createElement("div");try{const o=JSON.parse(t);if(!o||!o.R||typeof o.R.ok!="object")throw 0;R=Object.assign({ok:{},code:{},inp:{},fail:{},hist:[]},o.R);sv2();if(o.S&&o.S.ok){S.done=o.S.done||[];S.ok=o.S.ok;sv()}mods();gp();m.className="fb ok";m.textContent="Progreso cargado ✓"}catch(e){m.className="fb ko";m.textContent="El texto no es válido: copia de nuevo todo el progreso guardado."}card.appendChild(m)}
+function ldSave(t){const card=$("main").querySelector(".card"),m=document.createElement("div");try{const o=JSON.parse(t);if(!o||!o.R||typeof o.R.ok!="object")throw 0;R=Object.assign({ok:{},code:{},inp:{},fail:{},hist:[],star:{},note:{}},o.R);sv2();if(o.S&&o.S.ok){S.done=o.S.done||[];S.ok=o.S.ok;sv()}mods();gp();m.className="fb ok";m.textContent="Progreso cargado ✓"}catch(e){m.className="fb ko";m.textContent="El texto no es válido: copia de nuevo todo el progreso guardado."}card.appendChild(m)}
 
 function totals(){let e=Object.keys(S.ok).length,t=labTot();for(const n in T){e+=done(n);t+=exs(n).length}return[e,t]}
 function showHome(){view="home";$("lnav").style.display="none";mods();const[e,t]=totals(),p=Math.round(e/t*100),lst=R.last&&XS[R.last.n]&&XS[R.last.n][R.last.i];
@@ -664,7 +675,7 @@ $("main").addEventListener("scroll",ev=>{const t=ev.target;if(t.classList&&t.cla
 hlAll();
 
 function resetBox(){return `<div class="rsb"><button class="b" onclick="this.nextElementSibling.hidden=false;this.hidden=true">🗑 Restablecer progreso</button><div hidden class="fb ko"><b>¿Seguro?</b> Elige qué quieres borrar.<div class="row"><button class="b" onclick="doReset(false)">Quitar solo los ✓ y los fallos (conservo mi código)</button><button class="b p" onclick="doReset(true)">Borrar todo (código, exámenes y ✓)</button><button class="b" onclick="showHome()">Cancelar</button></div></div></div>`}
-function doReset(all){if(all)R={ok:{},code:{},inp:{},fail:{},hist:[]};else{R.ok={};R.fail={}}delete R.last;S.done=[];S.ok={};sv2();sv();mods();gp();showHome();const m=document.createElement("div");m.className="fb ok";m.textContent="Progreso restablecido ✓";$("main").querySelector(".card").appendChild(m)}
+function doReset(all){if(all)R={ok:{},code:{},inp:{},fail:{},hist:[],star:{},note:{}};else{R.ok={};R.fail={}}delete R.last;S.done=[];S.ok={};sv2();sv();mods();gp();showHome();const m=document.createElement("div");m.className="fb ok";m.textContent="Progreso restablecido ✓";$("main").querySelector(".card").appendChild(m)}
 
 function startSim(){const mi=+$("es").value;const sel=[];for(let n=1;n<=6;n++){const ok=XS[n].map((e,i)=>({e,i})).filter(({e})=>!e.nocae&&!e.norun&&e.kind!="f"&&(n!=6||e.ex)),code=ok.filter(x=>!x.e.kind),tr=ok.filter(x=>x.e.kind=="o"),er=ok.filter(x=>x.e.kind=="s");const cats=[[code,3],[tr,2],[er,1]].filter(c=>c[0].length);let r=Math.random()*cats.reduce((a,c)=>a+c[1],0),pool=cats[0][0];for(const c of cats){if(r<c[1]){pool=c[0];break}r-=c[1]}const p=pool[Math.floor(Math.random()*pool.length)];sel.push({n,i:p.i})}
 for(const o of [R.ok,R.code,R.inp])for(const k in o)if(k.startsWith("x."))delete o[k];sv2();EXM={sel,t0:Date.now(),limit:mi*60000,over:false,us:[1,2,3,4,5,6]};renderExam()}
@@ -721,19 +732,19 @@ var GL=[[/natural/i,"Números naturales","los enteros positivos: 1, 2, 3, 4… (
 [/menú/i,"Menú","bucle que muestra opciones, lee la elegida y actúa, hasta que se elige salir."],
 [/ámbito|local|global|nonlocal/i,"Ámbito","local: dentro de la función; global: fuera (hay que declarar global x para modificarla); nonlocal: de la función exterior."],
 [/booleano|verdadero|falso|\bTrue\b/i,"Booleano","solo dos valores: True / False (Verdadero / Falso)."]];
-function gloss(e){const t=(e.q||"")+" "+(e.t||""),m=GL.filter(g=>g[0].test(t)).slice(0,4);return m.length?`<div class="gl">ℹ️ <b>Qué significa</b><ul>${m.map(g=>`<li><b>${g[1]}:</b> ${esc(g[2])}</li>`).join("")}</ul></div>`:""}
+function gloss(e){const t=(e.q||"")+" "+(e.t||""),m=GL.filter(g=>g[0].test(t)).slice(0,4);return m.length?`<details class="gl"><summary>ℹ️ <b>Qué significa</b> <span class="gs">(${m.length} ${m.length>1?"términos":"término"}: ${m.map(g=>g[1]).join(", ")})</span></summary><ul>${m.map(g=>`<li><b>${g[1]}:</b> ${esc(g[2])}</li>`).join("")}</ul></details>`:""}
 function zcan(e){return !!(e.sol&&!e.solTxt&&!e.norun&&!/random|azar|time\.|datetime/i.test(e.sol)&&(e.lang=="py"||e.lang=="ps"))}
 function zorg(e){return e.org=="exam"?'<span class="lg org p">📜 Examen real</span>':e.org=="prof"?'<span class="lg org p">📘 Del profesor</span>':'<span class="lg org o">✏️ Inventado</span>'}
-function zcard(n,e,i,x){if(e.kind)return zq(n,e,i,x);const k=x?"x."+n+"_"+i:n+"."+i,hs=e.sol&&!(x&&x.nosol),ps=e.lang=="ps",saved=R.code[k]!==undefined?R.code[k]:e.st,inp=R.inp[k]!==undefined?R.inp[k]:e.inp,cmp=hs&&zcan(e),tst=e.tests&&e.tests.length,prof=e.org=="prof";
-return `<details class="ex${R.ok[k]?" dn":""}" data-k="${k}" data-i="${i}" data-n="${n}"><summary>${x&&x.pre||""}${esc(e.t)}<span class="lg">${zLG[e.lang]}</span>${zorg(e)}</summary><div class="exb">${md(e.q)}${calcBox(e)}${gloss(e)}
+function zcard(n,e,i,x){if(e.kind)return zq(n,e,i,x);const k=x?"x."+n+"_"+i:n+"."+i,hs=e.sol&&!(x&&x.nosol),ps=e.lang=="ps",saved=R.code[k]!==undefined?R.code[k]:e.st,inp=R.inp[k]!==undefined?R.inp[k]:e.inp,cmp=hs&&zcan(e),tst=e.tests&&e.tests.length,prof=e.org=="prof",three=hs&&!e.solTxt&&(e.lang=="py"||e.lang=="ps");
+return `<details class="ex${R.ok[k]?" dn":""}" data-k="${k}" data-i="${i}" data-n="${n}"><summary>${x&&x.pre||""}${esc(e.t)}<span class="lg">${zLG[e.lang]}</span>${zorg(e)}${zstm(k,x)}</summary><div class="exb">${md(e.q)}${calcBox(e)}${gloss(e)}
 ${cmp?`<details class="expd"><summary>📘 Ver el resultado que debe salir (sin ver el código)</summary><div class="exin"></div><pre class="expo">Calculando…</pre></details>`:""}
 ${e.norun?'<div class="hintx">ℹ️ Este ejercicio usa ficheros, módulos o librerías externas (numpy, pandas, matplotlib…) que no se pueden ejecutar en el navegador: pruébalo en tu ordenador (PyCharm).</div>':""}
 <div class="cols"><div class="mine"><h4>✍️ Tu solución</h4>
 <div class="hlw" data-l="${e.lang}"><pre class="hlp" aria-hidden="true"><code></code></pre><textarea class="ed" wrap="off" spellcheck="false" autocapitalize="off" aria-label="Editor">${esc(saved)}</textarea></div>
 <details class="inp"${inp?" open":""}><summary>Entradas (una por línea${ps?", lo que lee Leer":", lo que pide input()"})</summary><textarea class="in" spellcheck="false" placeholder="Escribe aquí los datos que pide el programa">${esc(inp)}</textarea></details>
-<div class="row">${e.norun?"":'<button class="b p" data-a="run">▶ Ejecutar</button>'}${ps?'<button class="b" data-a="flow">🔀 Ordinograma</button>':""}${e.norun?"":'<button class="b" data-a="step">🐞 Paso a paso</button>'}${tst||cmp?`<button class="b" data-a="chk">✔ Comprobar${cmp&&!tst?" con el profesor":""}</button>`:""}${e.hint?'<button class="b" data-a="hint">💡 Pista</button>':""}${hs?`<button class="b" data-a="sol">👀 Ver solución ${prof?"del profesor":"propuesta"}</button>`:""}<button class="b" data-a="ok">${R.ok[k]?"↩ Marcar pendiente":"✓ Marcar como hecho"}</button><button class="b" data-a="rst">↺ Restaurar</button><button class="b" data-a="next">➡ Siguiente</button></div>
-${e.hint?`<div class="hintx" hidden>💡 ${esc(e.hint)}</div>`:""}<pre class="out" hidden></pre><div class="fl" hidden></div><div class="fbk" hidden></div></div>
-${hs?`<div class="sol" hidden><h4>${prof?"📘 Solución del profesor":"✏️ Solución propuesta"}</h4><pre>${e.solTxt?esc(e.sol):hl(e.sol,e.lang)}</pre>${e.solTxt||e.norun?"":`<div class="exin"></div><pre class="expo2" hidden></pre><div class="row"><button class="b" data-a="rs">▶ Ejecutar la solución</button></div><pre class="out2" hidden></pre>`}</div>`:""}</div><div class="stp" hidden></div></div></details>`}
+${znote(k,x)}<div class="row">${e.norun?"":'<button class="b p" data-a="run">▶ Ejecutar</button>'}${ps?'<button class="b" data-a="flow">🔀 Ordinograma</button>':""}${e.norun?"":'<button class="b" data-a="step">🐞 Paso a paso</button>'}${tst||cmp?`<button class="b" data-a="chk">✔ Comprobar${cmp&&!tst?" con el profesor":""}</button>`:""}${three?'<button class="b" data-a="hint">💡 Pista (1/3)</button>':e.hint?'<button class="b" data-a="hint">💡 Pista</button>':""}${hs?`<button class="b" data-a="sol">👀 Ver solución ${prof?"del profesor":"propuesta"}</button>`:""}<button class="b" data-a="ok">${R.ok[k]?"↩ Marcar pendiente":"✓ Marcar como hecho"}</button><button class="b" data-a="rst">↺ Restaurar</button><button class="b" data-a="copyme">📋 Copiar mi código</button>${zstar(k,x)}<button class="b" data-a="next">➡ Siguiente</button></div>
+${three?'<div class="hints"></div>':e.hint?`<div class="hintx" hidden>💡 ${esc(e.hint)}</div>`:""}<pre class="out" hidden></pre><div class="fl" hidden></div><div class="fbk" hidden></div></div>
+${hs?`<div class="sol" hidden><h4>${prof?"📘 Solución del profesor":"✏️ Solución propuesta"}</h4><div class="row"><button class="b" data-a="copy">📋 Copiar el código</button></div><pre>${e.solTxt?esc(e.sol):hl(e.sol,e.lang)}</pre>${e.solTxt||e.norun?"":`<div class="exin"></div><pre class="expo2" hidden></pre><div class="row"><button class="b" data-a="rs">▶ Ejecutar la solución</button></div><pre class="out2" hidden></pre>`}</div>`:""}</div><div class="stp" hidden></div></div></details>`}
 async function zexp(e){if(e._ex!==undefined)return e._ex;let o="";try{if(e.lang=="ps")o=PS.run(PS.parse(e.sol),zlines(e.inp||"")).trim();else{const[r,er]=await zrp(e.sol,e.inp||"",false);o=(r||"").trimEnd();if(er&&!o)o="⚠ "+er}}catch(x){o="⚠ "+x.message}return e._ex=o||"(no escribe nada)"}
 const zinl=e=>e.inp?"Con las entradas de ejemplo: "+zlines(e.inp).join(", "):"Este programa no pide datos.";
 async function zcmp(c,e,fb,ed,inp){zshow(fb,"Comparando con la solución del profesor…","fb fbk");const code=ed.value;let uo="",so="";
@@ -792,7 +803,7 @@ var CALC=[
 [/corona circular/i,"**Corona circular** = círculo grande − círculo pequeño: `π·R² − π·r²`, o `area(R) − area(r)` usando la función. R es el radio mayor y r el menor.\nEjemplo: R = 5 y r = 3 → `78,54 − 28,27 = 50,27`."],
 [/transcurrido un segundo/i,"**Sumar un segundo con «llevada»:** `segundos + 1`; si llega a 60, pasa a 0 y se suma 1 a los minutos; si los minutos llegan a 60, pasan a 0 y se suma 1 a las horas; si las horas llegan a 24, pasan a 0.\nEjemplo: 23:59:59 → 00:00:00."]
 ];
-function calcBox(e){const t=e.q||"",m=CALC.filter(c=>c[0].test(t)).slice(0,2);return m.length?`<div class="gl calc">🧮 <b>Cómo se calcula</b>${m.map(c=>md(c[1])).join("")}</div>`:""}
+function calcBox(e){const t=e.q||"",m=CALC.filter(c=>c[0].test(t)).slice(0,2);return m.length?`<details class="gl calc"><summary>🧮 <b>Cómo se calcula</b> <span class="gs">(fórmula y ejemplo resuelto, si tienes dudas)</span></summary>${m.map(c=>md(c[1])).join("")}</details>`:""}
 
 function isP(e){return e.org=="prof"||e.org=="exam"}
 function ostat(n){const ex=exs(n);let pd=0,pt=0,od=0,ot=0;ex.forEach((e,i)=>{const d=R.ok[n+"."+i]?1:0;if(isP(e)){pt++;pd+=d}else{ot++;od+=d}});return{pd,pt,od,ot}}
@@ -802,7 +813,57 @@ function orgSum(s){return `<div class="orgsum"><div class="os"><b>📘 Del profe
 function filtHtml(n,flt){const s=ostat(n),tot=s.pt+s.ot,dn=s.pd+s.od,both=s.pt&&s.ot,bt=(on,oc,t)=>`<button class="b${on?" p":""}" onclick="${oc}">${t}</button>`;
 return(both?`<div class="orgsum">${[["📘 Del profesor",s.pd,s.pt,""],["✏️ Inventados",s.od,s.ot," o"],["Total",dn,tot,""]].map(x=>`<div class="os"><b>${x[0]}</b><span>${x[1]} de ${x[2]} hechos (${opc(x[1],x[2])} %)</span><div class="hbar${x[3]}"><i style="width:${opc(x[1],x[2])}%"></i></div></div>`).join("")}</div>`:`<div class="orgsum"><div class="os"><b>Progreso</b><span>${dn} de ${tot} hechos (${opc(dn,tot)} %)</span><div class="hbar"><i style="width:${opc(dn,tot)}%"></i></div></div></div>`)
 +`<div class="flt"><span class="fl0">Origen:</span>${bt(ORG=="all",`setOrg(${n},'all')`,`Todos (${dn}/${tot})`)}${both?bt(ORG=="prof",`setOrg(${n},'prof')`,`📘 Del profesor (${s.pd}/${s.pt})`)+bt(ORG=="own",`setOrg(${n},'own')`,`✏️ Inventados (${s.od}/${s.ot})`):""}</div>
-<div class="flt"><span class="fl0">Estado:</span>${bt(flt=="all",`showUT(${n},'e','all')`,"Todos")}${bt(flt=="pend",`showUT(${n},'e','pend')`,"Pendientes")}${n==6?bt(flt=="ent",`showUT(6,'e','ent')`,"⭐ Solo lo que entra"):""}</div>`}
+<div class="flt"><span class="fl0">Estado:</span>${bt(flt=="all",`showUT(${n},'e','all')`,"Todos")}${bt(flt=="pend",`showUT(${n},'e','pend')`,"Pendientes")}${bt(flt=="star",`showUT(${n},'e','star')`,`⭐ Marcados (${nmark(n)})`)}${n==6?bt(flt=="ent",`showUT(6,'e','ent')`,"⭐ Solo lo que entra"):""}</div>`}
 function nextProf(){for(const n of [1,2,3,4,5,6,7]){const ex=exs(n);for(let i=0;i<ex.length;i++)if(isP(ex[i])&&!R.ok[n+"."+i]){FLT="all";ORG="prof";showUT(n,"e","all");const d=document.querySelector('details.ex[data-i="'+i+'"]');if(d){d.open=true;d.scrollIntoView()}return}}showHome()}
+
+function zstm(k,x){return `<span class="stm">${x?"":(R.star[k]?"⭐":"")+(R.note[k]?"📝":"")}</span>`}
+function zmk(c){const k=c.dataset.k,s=c.querySelector("summary .stm");if(s)s.textContent=(R.star[k]?"⭐":"")+(R.note[k]?"📝":"")}
+function znote(k,x){return x?"":`<details class="note"${R.note[k]?" open":""}><summary>📝 Mis notas</summary><textarea class="nt" spellcheck="false" placeholder="Apunta aquí lo que quieras recordar de este ejercicio…">${esc(R.note[k]||"")}</textarea></details>`}
+function zstar(k,x){return x?"":`<button class="b" data-a="star">${R.star[k]?"⭐ Marcado":"☆ Marcar"}</button>`}
+function marked(){return Object.keys(Object.assign({},R.star,R.note)).filter(k=>!k.startsWith("x.")&&(R.star[k]||(R.note[k]&&R.note[k].trim())))}
+function nmark(n){return marked().filter(k=>k.startsWith(n+".")).length}
+function showMarks(){view="marks";$("lnav").style.display="none";mods();const ks=marked().sort((a,b)=>{const[x,y]=a.split("."),[p,q]=b.split(".");return x-p||y-q});let h=`<div class="card"><h2>⭐ Mis marcados</h2>`;
+if(!ks.length)h+=`<p>Todavía no has marcado nada. En cualquier ejercicio pulsa «☆ Marcar» para guardarlo aquí, o escribe algo en «📝 Mis notas».</p>`;
+else{h+=`<p class="sin">${ks.length} ejercicios con estrella o con notas. Tus notas aparecen encima de cada uno.</p>`;ks.forEach(k=>{const[n,i]=k.split("."),e=XS[n]&&XS[n][i];if(e)h+=`<p class="sin"><b>${T[n]}</b> · ${esc(e.sec)}</p>`+(R.note[k]&&R.note[k].trim()?`<div class="gl notep">📝 ${esc(R.note[k])}</div>`:"")+zcard(+n,e,+i)})}
+$("main").innerHTML=h+"</div>";scrollTo(0,0)}
+async function zcopy(t,b){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();ok=document.execCommand("copy");ta.remove()}catch(x){}}const o=b.dataset.t||b.textContent;b.dataset.t=o;b.textContent=ok?"✓ Copiado":"Selecciónalo y copia con Ctrl+C";setTimeout(()=>b.textContent=o,1800)}
+
+/* ---------- pistas en tres niveles ---------- */
+function hfeat(e){const s=e.sol||"",o=[];if(e.lang=="ps"){
+if(/\bLeer\b/i.test(s))o.push("leer datos con `Leer`");if(/\bEscribir\b/i.test(s))o.push("mostrar con `Escribir`");if(/\bMientras\b/i.test(s))o.push("un `Mientras`");if(/\bPara\b/i.test(s))o.push("un `Para`");if(/\bRepetir\b/i.test(s))o.push("un `Repetir … Hasta Que`");if(/\bSi\b/i.test(s))o.push(/\bSiNo\b/i.test(s)?"un `Si … SiNo`":"un `Si`");if(/\bMOD\b/i.test(s))o.push("el resto con `MOD`");if(/\b(TRUNC|REDON|RAIZ|ABS)\b/i.test(s))o.push("alguna función matemática (`TRUNC`, `RAIZ`…)");if(/\b(Longitud|Subcadena|Mayusculas|Minusculas)\b/i.test(s))o.push("funciones de texto (`Longitud`, `Subcadena`…)")}
+else{if(/input\(/.test(s))o.push("pedir datos con `input()`");if(/\b(int|float)\(/.test(s))o.push("convertir con `int()` o `float()`");if(/^\s*for\b/m.test(s))o.push(/range\(/.test(s)?"un bucle `for` con `range()`":"un bucle `for`");if(/^\s*while\b/m.test(s))o.push("un bucle `while`");if(/^\s*if\b/m.test(s))o.push(/^\s*elif\b/m.test(s)?"condiciones `if / elif / else`":"una condición `if`");if(/^\s*def\b/m.test(s))o.push("una función con `def` y `return`");if(/^\s*class\b/m.test(s))o.push(/class \w+\(\w+/.test(s)?"una clase que hereda con `super().__init__()`":"una clase con `__init__` y `self`");if(/^\s*try\b/m.test(s))o.push("`try / except`");if(/\.append\(|\[\]/.test(s))o.push("una lista (`append`, índices)");if(/\{.*:.*\}/.test(s))o.push("un diccionario");if(/\bf["']/.test(s))o.push("una f-string para formatear la salida");if(/\blen\(/.test(s))o.push("`len()`");if(/ % |\/\//.test(s))o.push("`%` o `//`");if(/\bimport\b/.test(s))o.push("un `import`")}
+return o.slice(0,6)}
+function hskel(e,lv){const L=e.sol.split("\n"),out=[];let doc=false;
+if(e.lang=="ps"){for(const l of L){const ind=l.match(/^\s*/)[0],s=l.trim();if(!s)continue;let r;
+if(/^(Algoritmo|FinAlgoritmo|Definir|Leer|Repetir|SiNo|FinSi|FinMientras|FinPara|FinSegun|Dimension)\b/i.test(s))r=s;
+else if(/^Si\b.*Entonces/i.test(s))r=lv==2?"Si ... Entonces":"Si ___ Entonces";
+else if(/^Mientras\b/i.test(s))r=lv==2?"Mientras ... Hacer":"Mientras ___ Hacer";
+else if(/^Para\b/i.test(s))r=lv==2?"Para ... Hacer":"Para "+(s.match(/^Para\s+(\w+)/i)||[0,"i"])[1]+" <- ___ Hasta ___ Hacer";
+else if(/^Hasta Que/i.test(s))r=lv==2?"Hasta Que ...":"Hasta Que ___";
+else if(/^Escribir\b/i.test(s))r=lv==2?"...":"Escribir ___";
+else if(/<-/.test(s))r=lv==2?"...":s.replace(/<-.*/,"<- ___");
+else r=lv==2?"...":s;
+if(r=="..."&&out.length&&out[out.length-1].trim()=="...")continue;out.push(ind+r)}return out.join("\n")}
+for(const l of L){const ind=l.match(/^\s*/)[0],s=l.trim();if(!s){if(out.length&&out[out.length-1]!=="")out.push("");continue}
+if(/^("""|''')/.test(s)&&!(s.length>5&&/("""|''')$/.test(s))){doc=!doc;continue}if(doc||/^("""|''').*("""|''')$/.test(s))continue;
+if(s[0]=="#"){if(lv==3)out.push(l);continue}
+let r;
+if(/^(import|from)\b/.test(s))r=s;
+else if(/^(def|class)\b/.test(s))r=s.replace(/\s*#.*$/,"");
+else if(/^(else|try|finally)\s*:/.test(s))r=s.replace(/\s*#.*$/,"");
+else if(/^except\b/.test(s))r=lv==2?"except ...:":s.replace(/\s*#.*$/,"");
+else if(/^(if|elif|while)\b.*:\s*(#.*)?$/.test(s)){const k=s.match(/^\w+/)[0];r=k+(lv==2?" ...:":" ___:")}
+else if(/^for\b.*:\s*(#.*)?$/.test(s)){const v=(s.match(/^for\s+([\w, ]+?)\s+in\b/)||[0,"x"])[1];r=lv==2?"for ... :":"for "+v+" in ___:"}
+else if(/^with\b/.test(s))r=lv==2?"with ...:":s;
+else if(/input\(/.test(s)&&lv==3)r=s.replace(/\s*#.*$/,"");
+else if(/^return\b/.test(s))r=lv==2?"return ...":"return ___";
+else if(/^print\(/.test(s))r=lv==2?"...":"print(___)";
+else if(/^[\w.\[\], ]+\s*([+\-*/%]|\/\/|\*\*)?=(?!=)/.test(s)){r=lv==2?"...":s.replace(/(\s*([+\-*/%]|\/\/|\*\*)?=)(?!=).*$/,"$1 ___")}
+else r=lv==2?"...":"___";
+if(r=="..."&&out.length&&out[out.length-1].trim()=="...")continue;out.push(ind+r)}return out.join("\n").replace(/\n+$/,"")}
+function zhint(e,lv){const f=hfeat(e);
+if(lv==1)return `<div class="hl1">💡 <b>Pista 1 · la idea.</b> ${e.hint?esc(e.hint)+" ":""}${f.length?md("Necesitarás: "+f.join(", ")+"."):""}</div>`;
+if(lv==2)return `<div class="hl1">🧩 <b>Pista 2 · el esquema.</b> Así está organizada la solución; lo que está en «...» lo escribes tú:<pre>${hl(hskel(e,2),e.lang)}</pre></div>`;
+return `<div class="hl1">🔎 <b>Pista 3 · casi la solución.</b> Rellena lo que pone <code>___</code>:<pre>${hl(hskel(e,3),e.lang)}</pre><span class="sin">¿Sigues atascada? Pulsa «Ver solución» y compárala con la tuya.</span></div>`}
 </script>
 </body></html>
