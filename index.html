@@ -205,6 +205,23 @@ details.note{border:0!important;padding:0!important}
 .th p{margin:.8em 0}
 .th ul{margin:.5em 0 1em 1.3em}
 .th pre,.th table{max-width:100%}
+
+/* ===== qué ha fallado ===== */
+.fb.zd{white-space:normal;background:var(--badbg);color:var(--ink)}
+.zd .zt{color:var(--bad);margin-bottom:4px}.zd .zi{color:var(--mut);font-size:.85rem;margin-left:8px}
+.zd .zw{margin:4px 0 10px;font-size:.95rem}
+.zd .zg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.zd h5{margin:0 0 4px;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.zd .zl{display:flex;gap:10px;font:13.5px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-top:0;padding:1px 8px;white-space:pre-wrap;word-break:break-word}
+.zd .zg>div>.zl:first-of-type{border-top:1px solid var(--line);border-radius:8px 8px 0 0}.zd .zg>div>.zl:last-child{border-radius:0 0 8px 8px}
+.zd .zl i{color:var(--mut);font-style:normal;min-width:1.6em;text-align:right;user-select:none}
+.zd .zl.x{background:color-mix(in srgb,var(--bad) 9%,var(--card))}
+.zd .zg>div:last-child .zl.x{background:color-mix(in srgb,var(--ok) 11%,var(--card))}
+.zd .zl.miss span{color:var(--mut);font-style:italic}
+.zd mark{background:color-mix(in srgb,var(--bad) 35%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.zd .zg>div:last-child mark{background:color-mix(in srgb,var(--ok) 40%,transparent)}
+.zd mark.gap{display:inline-block;width:.5em;height:1em;vertical-align:-2px}
+@media(max-width:800px){.zd .zg{grid-template-columns:1fr}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/brython@3.12.5/brython.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/brython@3.12.5/brython_stdlib.js"></script>
@@ -641,11 +658,11 @@ else{const[r,er]=await zrp(code,inp,true);o.textContent=(r||"")+(er?(r&&!r.endsW
 if(a=="flow"){if(!fl.hidden){fl.hidden=true;return}try{fl.innerHTML=PS.flow(PS.parse(ed.value));fl.hidden=false}catch(x){zshow(fb,"No he podido dibujar el ordinograma: "+x.message,"fb ko fbk")}return}
 if(a=="chk"||a=="qchk"){const sg=ed.value+"\0"+inp;if(!fb.hidden&&fb.dataset.sg===sg&&fb.dataset.src===a&&!/^(Comprobando|Comparando)/.test(fb.textContent)){fb.hidden=true;return}fb.dataset.sg=sg;fb.dataset.src=a}
 if(a=="chk"&&!(e.tests&&e.tests.length)){await zcmp(c,e,fb,ed,inp);return}
-if(a=="chk"){zshow(fb,"Comprobando…","fb fbk");const code=ed.value;let bad="";
+if(a=="chk"){zshow(fb,"Comprobando…","fb fbk");const code=ed.value;let bad="",bd=null;
 if(e.lang=="ps"){let ast;try{ast=PS.parse(code)}catch(x){zshow(fb,"Error · "+x.message,"fb ko fbk");return}
-for(const [ti,ex_,fl_] of e.tests){let o;try{o=PS.run(ast,ti)}catch(x){bad="Con entradas ["+ti.join(", ")+"]: "+x.message;break}const has=znzp(o).includes(znzp(ex_));if(fl_=="no"?has:!has){bad="Con entradas ["+ti.join(", ")+"] "+(fl_=="no"?"NO debería aparecer":"esperaba ver")+": "+ex_+"\n\nTu algoritmo escribió:\n"+(o.trim()||"(nada)");break}}}
-else{for(const [ti,ex_,xt] of e.tests){const[o,er]=await zrp(code+(xt?"\n"+xt:""),ti.join("\n"),false);if(er){bad="Error en tu código: "+er;break}if(zLn(o)!=zLn(ex_)){bad="Con entrada ["+ti.join(", ")+"] esperaba:\n"+ex_+"\n\ny tu programa mostró:\n"+(o.trim()||"(nada)");break}}}
-if(bad){zfail(c.dataset.k);zshow(fb,bad,"fb ko fbk")}else{zshow(fb,"Correcto: pasa todas las pruebas.","fb ok fbk");zsetDone(c,true)}}}
+for(const [ti,ex_,fl_] of e.tests){let o;try{o=PS.run(ast,ti)}catch(x){bad="Con entradas ["+ti.join(", ")+"]: "+x.message;break}const has=znzp(o).includes(znzp(ex_));if(fl_=="no"?has:!has){bd={ti,got:o,exp:ex_,has:1,no:fl_=="no"};break}}}
+else{for(const [ti,ex_,xt] of e.tests){const[o,er]=await zrp(code+(xt?"\n"+xt:""),ti.join("\n"),false);if(er){bad="Error en tu código: "+er;break}if(zLn(o)!=zLn(ex_)){bd={ti,got:o,exp:ex_};break}}}
+if(bad||bd){zfail(c.dataset.k);if(bd)zdiffShow(fb,bd);else zshow(fb,bad,"fb ko fbk")}else{zshow(fb,"Correcto: pasa todas las pruebas.","fb ok fbk");zsetDone(c,true)}}}
 $("main").addEventListener("click",ev=>{const b=ev.target.closest("button[data-a]");if(b)zact(b)});
 $("main").addEventListener("input",ev=>{const t=ev.target,c=t.closest("details.ex");if(!c)return;if(t.classList.contains("ed"))R.code[c.dataset.k]=t.value;else if(t.classList.contains("in"))R.inp[c.dataset.k]=t.value;else if(t.classList.contains("nt")){if(t.value.trim())R.note[c.dataset.k]=t.value;else delete R.note[c.dataset.k];zmk(c);mods()}sv2()});
 $("main").addEventListener("keydown",ev=>{if(ev.key=="Tab"&&ev.target.classList.contains("ed")){ev.preventDefault();const t=ev.target;t.setRangeText("    ",t.selectionStart,t.selectionEnd,"end");t.dispatchEvent(new Event("input",{bubbles:true}))}});
@@ -812,12 +829,29 @@ ${three?'<div class="hints"></div>':e.hint?`<div class="hintx" hidden>💡 ${esc
 ${hs?`<div class="sol" hidden><h4>${prof?"📘 Solución del profesor":"✏️ Solución propuesta"}</h4><div class="row"><button class="b" data-a="copy">📋 Copiar el código</button></div><pre>${e.solTxt?esc(e.sol):hl(e.sol,e.lang)}</pre>${e.solTxt||e.norun?"":`<div class="exin"></div><pre class="expo2" hidden></pre><div class="row"><button class="b" data-a="rs">▶ Ejecutar la solución</button></div><pre class="out2" hidden></pre>`}</div>`:""}</div><div class="stp" hidden></div><div class="expl" hidden></div></div></details>`}
 async function zexp(e){if(e._ex!==undefined)return e._ex;let o="";try{if(e.lang=="ps")o=PS.run(PS.parse(e.sol),zlines(e.inp||"")).trim();else{const[r,er]=await zrp(e.sol,e.inp||"",false);o=(r||"").trimEnd();if(er&&!o)o="⚠ "+er}}catch(x){o="⚠ "+x.message}return e._ex=o||"(no escribe nada)"}
 const zinl=e=>e.inp?"Con las entradas de ejemplo: "+zlines(e.inp).join(", "):"Este programa no pide datos.";
+/* ---------- qué ha fallado al comprobar ---------- */
+const zNum=/-?\d+(?:[.,]\d+)?/g;
+function zdl(a,b){const m=Math.min(a.length,b.length);let p=0;while(p<m&&a[p]==b[p])p++;let q=0;while(q<m-p&&a[a.length-1-q]==b[b.length-1-q])q++;const f=x=>{const mid=x.slice(p,x.length-q);return esc(x.slice(0,p))+(mid?`<mark>${esc(mid).replace(/ /g,"·")}</mark>`:'<mark class="gap"></mark>')+esc(x.slice(x.length-q))};return[f(a),f(b)]}
+function zwhy(G,E,f){const b=zwhy0(G,E,f),m=Math.min(G.length,E.length);return b+(f<m&&G.length!=E.length&&!/^Te (falta|sobra) una/.test(b)?` Además ${G.length<E.length?"te faltan":"te sobran"} ${Math.abs(G.length-E.length)} línea(s) al final.`:"")}
+function zwhy0(G,E,f){const sm=(A,B)=>A.length==B.length&&A.every((x,i)=>x==B[i]);if(G.length==E.length-1){for(let k=0;k<E.length;k++)if(sm(G,E.filter((_,i)=>i!=k)))return`Te falta una línea: la ${k+1}, «${E[k]}». El resto coincide.`}if(G.length==E.length+1){for(let k=0;k<G.length;k++)if(sm(E,G.filter((_,i)=>i!=k)))return`Te sobra una línea: la ${k+1}, «${G[k]}». El resto coincide.`}const n=f+1;if(f>=G.length)return`Te faltan ${E.length-G.length} línea(s). La primera que falta es la ${n}: «${E[f]}».`;if(f>=E.length)return`Te sobran ${G.length-E.length} línea(s). Empieza en la ${n}: «${G[f]}».`;const g=G[f],e=E[f];
+if(znzp(g)==znzp(e))return`En la línea ${n} solo cambian mayúsculas, tildes o espacios.`;
+const ng=g.match(zNum)||[],ne=e.match(zNum)||[];
+if(ng.length&&ng.length==ne.length&&g.replace(zNum,"#")==e.replace(zNum,"#")){let i=0;while(ng[i]==ne[i])i++;return`En la línea ${n} el texto es el mismo, pero el número no: tienes ${ng[i]} y debía salir ${ne[i]}. Revisa la operación o el orden de los datos.`}
+if(ng.length&&ne.length&&g.replace(zNum,"#")!=e.replace(zNum,"#")&&znzp(g.replace(zNum,""))==znzp(e.replace(zNum,"")))return`En la línea ${n} los números no coinciden: tienes ${ng.join(", ")} y debía salir ${ne.join(", ")}.`;
+if(g.includes(e))return`En la línea ${n} escribes de más: te sobra texto.`;if(e.includes(g))return`En la línea ${n} te falta texto.`;return`La primera diferencia está en la línea ${n}.`}
+function zdiffShow(fb,d){const nl=x=>x.split("\n").map(l=>l.trimEnd()),G=nl(d.got.trim()),E=nl(d.exp.trim()),ent=d.ti&&d.ti.length?` <span class="zi">con las entradas: ${esc(d.ti.join(", "))}</span>`:"";
+fb.hidden=false;fb.className="fb ko fbk zd";
+if(d.has){const ok=znzp(d.got).includes(znzp(d.exp));fb.innerHTML=`<div class="zt">❌ <b>${d.no?"Aparece algo que no debería":"Falta algo en la salida"}</b>${ent}</div><p class="zw">${d.no?`No debería aparecer «${esc(d.exp)}», pero aparece.`:`No aparece el texto «${esc(d.exp)}».`}</p><div class="zg"><div><h5>Tu algoritmo escribió</h5>${G.map((l,i)=>`<div class="zl"><i>${i+1}</i><span>${esc(l)||"&nbsp;"}</span></div>`).join("")||'<div class="zl x"><i>·</i><span>(nada)</span></div>'}</div><div><h5>${d.no?"No debía aparecer":"Debía aparecer"}</h5><div class="zl"><i>·</i><span>${esc(d.exp)}</span></div></div></div>`;return}
+const n=Math.max(G.length,E.length);let f=-1;for(let i=0;i<n;i++)if((G[i]??null)!==(E[i]??null)){f=i;break}
+if(f<0)f=0;const row=(L,O,i,me)=>{const has=i<L.length,diff=!has||L[i]!==O[i];if(!has)return`<div class="zl x miss"><i>${i+1}</i><span>${me?"(aquí te falta una línea)":"(aquí no debía haber nada)"}</span></div>`;if(!diff||O[i]===undefined)return`<div class="zl${O[i]===undefined?" x":""}"><i>${i+1}</i><span>${esc(L[i])||"&nbsp;"}</span></div>`;const[a,b]=zdl(L[i],O[i]);return`<div class="zl x"><i>${i+1}</i><span>${a}</span></div>`};
+const cap=Math.min(n,40),R1=[],R2=[];for(let i=0;i<cap;i++){R1.push(row(G,E,i,true));R2.push(row(E,G,i,false))}
+fb.innerHTML=`<div class="zt">❌ <b>La salida no coincide</b>${ent}</div><p class="zw">${esc(zwhy(G,E,f))}</p><div class="zg"><div><h5>Tu salida</h5>${R1.join("")}</div><div><h5>Esperado</h5>${R2.join("")}</div></div>${n>cap?'<p class="zi">…y más líneas.</p>':""}`}
 async function zcmp(c,e,fb,ed,inp){zshow(fb,"Comparando con la solución del profesor…","fb fbk");const code=ed.value;let uo="",so="";
 if(e.lang=="ps"){try{uo=PS.run(PS.parse(code),zlines(inp)).trim()}catch(x){zfail(c.dataset.k);zshow(fb,"Error en tu algoritmo · "+x.message,"fb ko fbk");return}try{so=PS.run(PS.parse(e.sol),zlines(inp)).trim()}catch(x){zshow(fb,"No he podido ejecutar la solución con esas entradas: "+x.message,"fb ko fbk");return}}
 else{const[u,ue]=await zrp(code,inp,false);if(ue&&!u.trim()){zfail(c.dataset.k);zshow(fb,"Tu programa da un error: "+ue,"fb ko fbk");return}const[s,se]=await zrp(e.sol,inp,false);if(se&&!s.trim()){zshow(fb,"La solución necesita otras entradas: "+se,"fb ko fbk");return}uo=u;so=s}
 if(zLn(uo)==zLn(so)){zshow(fb,"¡Correcto! Tu salida coincide con la del profesor.","fb ok fbk");zsetDone(c,true)}
 else if(znzp(uo)==znzp(so)){zshow(fb,"Correcto: la salida es la misma (solo cambian mayúsculas, tildes o espacios).","fb ok fbk");zsetDone(c,true)}
-else{zfail(c.dataset.k);zshow(fb,"La salida no coincide.\n\nTu salida:\n"+(uo.trim()||"(nada)")+"\n\nSalida del profesor:\n"+(so.trim()||"(nada)"),"fb ko fbk")}}
+else{zfail(c.dataset.k);zdiffShow(fb,{got:uo,exp:so,ti:zlines(inp)})}}
 $("main").addEventListener("toggle",ev=>{const d=ev.target;if(d.matches&&d.matches("details.expd")&&d.open){const c=d.closest("details.ex"),e=exs(+(c.dataset.n||view))[+c.dataset.i];d.querySelector(".exin").textContent=zinl(e);zexp(e).then(t=>{d.querySelector(".expo").textContent=t})}},true);
 
 /* ---------- ejecución paso a paso ---------- */
