@@ -222,6 +222,14 @@ details.note{border:0!important;padding:0!important}
 .zd .zg>div:last-child mark{background:color-mix(in srgb,var(--ok) 40%,transparent)}
 .zd mark.gap{display:inline-block;width:.5em;height:1em;vertical-align:-2px}
 @media(max-width:800px){.zd .zg{grid-template-columns:1fr}}
+
+/* ===== círculo de hecho ===== */
+details.ex.dn>summary::after{content:none!important}
+.ck{margin-left:auto;flex:none;width:28px;height:28px;padding:0;border-radius:50%;border:1.5px solid #cfcbdb;background:var(--card);color:var(--ok);font-size:.95rem;font-weight:700;line-height:1;cursor:pointer;display:grid;place-items:center}
+.ck:hover{border-color:var(--ok)}
+.ck.on{background:var(--okbg);border-color:var(--ok)}
+details.ex>summary .stm{margin-left:auto}
+details.ex>summary .stm+.ck{margin-left:8px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/brython@3.12.5/brython.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/brython@3.12.5/brython_stdlib.js"></script>
@@ -617,7 +625,7 @@ const _nav=nav;nav=function(){_nav();gp();mods()};
 const md=s=>{const f=[];s=s.replace(/```\n?([\s\S]*?)```/g,(m,c)=>{f.push("<pre>"+hlAuto(c)+"</pre>");return "\u0001"+(f.length-1)+"\u0002"});s=esc(s).replace(/`([^`\n]+)`/g,(m,c)=>{f.push("<code>"+c+"</code>");return "\u0001"+(f.length-1)+"\u0002"});s=s.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<i>$2</i>");const o=[];let u=0;for(const l of s.split("\n")){const m=l.match(/^\s*[-*] (.*)/),hm=l.match(/^###\s+(.*)/);if(m){if(!u){o.push("<ul>");u=1}o.push("<li>"+m[1]+"</li>")}else{if(u){o.push("</ul>");u=0}if(hm)o.push("<h4>"+hm[1]+"</h4>");else if(l.trim())o.push("<p>"+l+"</p>")}}if(u)o.push("</ul>");return o.join("").replace(/\u0001(\d+)\u0002/g,(m,i)=>f[i])};
 const zLG={py:"Python",ps:"PSeInt"};
 function zq(n,e,i,x,m){const k=x?"x."+n+"_"+i:n+"."+i,hs=e.sol&&!(x&&x.nosol),saved=R.code[k]!==undefined?R.code[k]:e.st,tag={o:"¿Qué imprime?",f:"Completa el hueco",s:"Respuesta libre"}[e.kind];
-return `<details class="ex${R.ok[k]?" dn":""}" data-k="${k}" data-i="${i}" data-n="${n}"><summary>${x&&x.pre||""}<span class="tt">${esc(e.t)}</span><span class="lg">${tag}</span>${zorg(e)}${e.nocae?'<span class="lg nc">⛔ No entra</span>':""}${pv(e)}${zstm(k,x)}</summary><div class="exb">${md(e.q)}${e.code?`<pre>${hlAuto(e.code)}</pre>`:""}
+return `<details class="ex${R.ok[k]?" dn":""}" data-k="${k}" data-i="${i}" data-n="${n}"><summary>${x&&x.pre||""}<span class="tt">${esc(e.t)}</span><span class="lg">${tag}</span>${zorg(e)}${e.nocae?'<span class="lg nc">⛔ No entra</span>':""}${pv(e)}${zstm(k,x)}${zck(k)}</summary><div class="exb">${md(e.q)}${e.code?`<pre>${hlAuto(e.code)}</pre>`:""}
 <textarea class="ed${e.kind=="s"?"":" qa"}" spellcheck="false" autocapitalize="off" placeholder="${e.kind=="s"?"Escribe tu respuesta…":"Tu respuesta"}">${esc(saved)}</textarea>
 ${znote(k,x)}<div class="row">${m&&m.explain&&e.kind=="o"&&e.code?'<button class="b p" data-a="explain">🧠 Explícame el resultado</button>':""}${e.uml?`<button class="b p" onclick="showUML('${e.uml}')">🧩 Practicar este diagrama</button>`:""}${e.kind!="s"?'<button class="b p" data-a="qchk">✔ Comprobar</button>':""}${e.kind=="o"&&e.code?'<button class="b" data-a="qrun">▶ Ver qué imprime</button><button class="b" data-a="step">🐞 Debug</button>':""}${e.hint?'<button class="b" data-a="hint">💡 Pistas</button>':""}${hs?'<button class="b" data-a="sol">👀 Respuesta</button>':""}<button class="b" data-a="next" title="Siguiente ejercicio" aria-label="Siguiente ejercicio">&gt;</button></div>
 ${e.hint?`<div class="hintx" hidden>💡 ${esc(e.hint)}</div>`:""}<pre class="out" hidden></pre><div class="fbk" hidden></div>${hs?`<div class="sol" hidden><div class="row"><button class="b" data-a="copy">📋 Copiar</button></div><pre>${esc(e.sol)}</pre></div>`:""}<div class="stp" hidden></div><div class="expl" hidden></div></div></details>`}
@@ -635,7 +643,7 @@ if(typeof window.runPy!=="function")return["","No se pudo cargar el intérprete 
 try{const t=window.runPy(code,inp,!!echo),k=t.indexOf("\u0000");return[t.slice(0,k),t.slice(k+1)]}catch(e){return["",String(e)]}}
 const zlines=s=>s.split("\n").map(x=>x.trim()).filter(x=>x!=="");
 const zfail=k=>{if(k.startsWith("x."))return;R.fail[k]=(R.fail[k]||0)+1;sv2();mods()};
-function zsetDone(zcard,v){const k=zcard.dataset.k;if(v){R.ok[k]=1;delete R.fail[k]}else delete R.ok[k];sv2();zcard.classList.toggle("dn",!!v);const ob=zcard.querySelector('[data-a="ok"]');if(ob)ob.textContent=v?"↩ Marcar pendiente":"✓ Marcar como hecho";mods();gp();const f=document.querySelector(".filt");if(f&&!isNaN(+view))f.innerHTML=filtHtml(+view,FLT)}
+function zsetDone(zcard,v){const k=zcard.dataset.k;if(v){R.ok[k]=1;delete R.fail[k]}else delete R.ok[k];sv2();zcard.classList.toggle("dn",!!v);const ob=zcard.querySelector('summary [data-a="ok"]');if(ob){ob.textContent=v?"✓":"";ob.classList.toggle("on",!!v);ob.title=v?"Hecho: pulsa para marcar como pendiente":"Pulsa para marcar como hecho"}mods();gp();const f=document.querySelector(".filt");if(f&&!isNaN(+view))f.innerHTML=filtHtml(+view,FLT)}
 const zshow=(el,t,cls)=>{el.hidden=false;el.textContent=t;if(cls!==undefined)el.className=cls};
 async function zact(b){const c=b.closest("details.ex"),n=+(c.dataset.n||view),e=exs(n)[+c.dataset.i],a=b.dataset.a,ed=c.querySelector(".ed"),inp=(c.querySelector(".in")||{}).value||"",out=c.querySelector(".out"),fb=c.querySelector(".fbk"),fl=c.querySelector(".fl");
 if(a=="step"){const sp=c.querySelector(".stp");if(sp&&!sp.hidden){sp.hidden=true;return}const code=e.kind?e.code:ed.value,lang=e.kind?lg(e.code):e.lang,mi=e.kind?e.code.match(/escrib\w+\s+["']?([^"'\n)#]+)/):null;await zstart(c,lang,code,e.kind?(mi?mi[1].trim():""):inp);return}
@@ -816,9 +824,10 @@ var GL=[[/natural/i,"Números naturales","los enteros positivos: 1, 2, 3, 4… (
 function gloss(e){const t=(e.q||"")+" "+(e.t||""),m=GL.filter(g=>g[0].test(t)).slice(0,4);return m.length?`<details class="gl"><summary>ℹ️ <b>Qué significa</b> <span class="gs">(${m.length} ${m.length>1?"términos":"término"}: ${m.map(g=>g[1]).join(", ")})</span></summary><ul>${m.map(g=>`<li><b>${g[1]}:</b> ${esc(g[2])}</li>`).join("")}</ul></details>`:""}
 function zcan(e){return !!(e.sol&&!e.solTxt&&!e.norun&&!/random|azar|time\.|datetime/i.test(e.sol)&&(e.lang=="py"||e.lang=="ps"))}
 function zorg(e){return e.org=="exam"?'<span class="lg org p">📜 Examen real</span>':e.org=="prof"?'<i class="od" title="Del profesor"></i>':""}
+function zck(k){return `<button class="ck${R.ok[k]?" on":""}" data-a="ok" title="${R.ok[k]?"Hecho: pulsa para marcar como pendiente":"Pulsa para marcar como hecho"}" aria-label="Marcar como hecho">${R.ok[k]?"✓":""}</button>`}
 function pv(e){const t=(e.q||"").replace(/[`*#>_]/g,"").replace(/\s+/g," ").trim();return e.t.length>34||!t||e.t.includes(t.slice(0,18))?"":`<span class="pv">${esc(t.slice(0,170))}</span>`}
 function zcard(n,e,i,x,m){if(e.kind)return zq(n,e,i,x,m);const k=x?"x."+n+"_"+i:n+"."+i,hs=e.sol&&!(x&&x.nosol),ps=e.lang=="ps",saved=R.code[k]!==undefined?R.code[k]:e.st,inp=R.inp[k]!==undefined?R.inp[k]:e.inp,cmp=hs&&zcan(e),tst=e.tests&&e.tests.length,prof=e.org=="prof",needIn=!!inp||!hs||(e.lang=="ps"?/\bLeer\b/i:/\binput\s*\(/).test(e.sol||e.st||""),three=hs&&!e.solTxt&&(e.lang=="py"||e.lang=="ps");
-return `<details class="ex${R.ok[k]?" dn":""}" data-k="${k}" data-i="${i}" data-n="${n}"><summary>${x&&x.pre||""}<span class="tt">${esc(e.t)}</span>${zorg(e)}${e.lang=="ps"?'<span class="lg">PSeInt</span>':""}${pv(e)}${zstm(k,x)}</summary><div class="exb">${md(e.q)}${calcBox(e)}${gloss(e)}
+return `<details class="ex${R.ok[k]?" dn":""}" data-k="${k}" data-i="${i}" data-n="${n}"><summary>${x&&x.pre||""}<span class="tt">${esc(e.t)}</span>${zorg(e)}${e.lang=="ps"?'<span class="lg">PSeInt</span>':""}${pv(e)}${zstm(k,x)}${zck(k)}</summary><div class="exb">${md(e.q)}${calcBox(e)}${gloss(e)}
 ${cmp?`<details class="expd"><summary>📘 Ver el resultado que debe salir (sin ver el código)</summary><div class="exin"></div><pre class="expo">Calculando…</pre></details>`:""}
 ${e.norun?'<div class="hintx">ℹ️ Este ejercicio usa ficheros, módulos o librerías externas (numpy, pandas, matplotlib…) que no se pueden ejecutar en el navegador: pruébalo en tu ordenador (PyCharm).</div>':""}
 <div class="cols"><div class="mine"><h4>✍️ Tu solución</h4>
